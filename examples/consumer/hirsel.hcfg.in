@@ -1,0 +1,11 @@
+pkg_v1.Package(
+    name: "hirsel.ai/decimal_example",
+    version: "1.0.0",
+    charge: ChargeV1,
+    sources: [("main.hirsel", "main")],
+    dependencies: [
+        ("std", Toolchain(package: "std", major: 1, authority: [])),
+        ("decimal", Published(package: "hirsel.ai/decimal", major: 1,
+            root: "@DECIMAL_ROOT@", locator: Archive("decimal.hpkg"), authority: [])),
+    ],
+)

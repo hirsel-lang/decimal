@@ -1,0 +1,170 @@
+fn parsed(take text: String) -> decimal.Decimal {
+    result.unwrap(decimal.parse(take text))
+}
+
+fn expect_text(d: decimal.Decimal, expected: String) -> Result[(), String] {
+    if decimal.print(d) == expected {
+        Ok(())
+    } else {
+        Error("canonical text differed")
+    }
+}
+
+@test
+pub fn parse_print_round_trip_keeps_scale() -> Result[(), String] {
+    let d = parsed("0.10")
+    expect_text(d, "0.10")?
+    let again = parsed(decimal.print(d))
+    if !decimal.same_representation(d, again) {
+        return Error("parse of canonical text changed coefficient or scale")
+    }
+    expect_text(parsed("001.2300"), "1.2300")?
+    expect_text(parsed(".5"), "0.5")?
+    expect_text(parsed("3."), "3")?
+    expect_text(parsed("1.2300e2"), "123.00")?
+    expect_text(parsed("-0.0"), "0.0")?
+    match decimal.parse("") {
+        Error(ParseEmpty) => (),
+        _ => return Error("empty input is a typed parse error"),
+    }
+    match decimal.parse("1,000") {
+        Error(ParseInvalid(1)) => (),
+        _ => return Error("a thousands separator is invalid"),
+    }
+    match decimal.parse("NaN") {
+        Error(ParseInvalid(0)) => (),
+        _ => return Error("NaN is outside the grammar"),
+    }
+    Ok(())
+}
+
+@test
+pub fn comparison_ignores_scale_but_representation_does_not() -> Result[(), String] {
+    let a = parsed("1.0")
+    let b = parsed("1.00")
+    if !decimal.numeric_eq(a, b) || decimal.compare(a, b) != Equal {
+        return Error("numeric equality or ordering kept scale")
+    }
+    if decimal.same_representation(a, b) {
+        return Error("same-representation ignored coefficient or scale")
+    }
+    if decimal.compare(parsed("-2"), parsed("1")) != Less || decimal.compare(parsed("2"), parsed(
+        "1")) != Greater {
+        return Error("signed numeric ordering differed")
+    }
+    Ok(())
+}
+
+@test
+pub fn exact_add_subtract_and_multiply_keep_their_scales() -> Result[(), String] {
+    expect_text(result.unwrap(decimal.add(parsed("5.75"), parsed("3.3"))), "9.05")?
+    expect_text(result.unwrap(decimal.add(parsed("1.25"), parsed("1.25"))), "2.50")?
+    expect_text(result.unwrap(decimal.sub(parsed("5"), parsed("3.3"))), "1.7")?
+    expect_text(result.unwrap(decimal.sub(parsed("0.7"), parsed("1"))), "-0.3")?
+    expect_text(result.unwrap(decimal.mul(parsed("1.20"), parsed("1.30"))), "1.5600")?
+    expect_text(result.unwrap(decimal.mul(parsed("-1.20"), parsed("1.30"))), "-1.5600")?
+    Ok(())
+}
+
+fn rounded(take text: String, scale: u32, mode: decimal.Rounding) -> String {
+    decimal.print(result.unwrap(decimal.rescale(parsed(take text), scale, mode)))
+}
+
+@test
+pub fn every_rounding_mode_decides_ties_and_near_ties() -> Result[(), String] {
+    if rounded("2.5", 0, HalfEven) != "2" || rounded("3.5", 0, HalfEven) != "4" {
+        return Error("half-even tie")
+    }
+    if rounded("2.5", 0, HalfUp) != "3" || rounded("2.5", 0, HalfDown) != "2" {
+        return Error("half-up or half-down tie")
+    }
+    if rounded("2.5", 0, Up) != "3" || rounded("2.5", 0, Down) != "2" {
+        return Error("away or toward zero tie")
+    }
+    if rounded("2.5", 0, Ceiling) != "3" || rounded("2.5", 0, Floor) != "2" {
+        return Error("positive directed tie")
+    }
+    if rounded("-2.5", 0, HalfEven) != "-2" || rounded("-3.5", 0, HalfEven) != "-4" {
+        return Error("negative half-even tie")
+    }
+    if rounded("-2.5", 0, HalfUp) != "-3" || rounded("-2.5", 0, HalfDown) != "-2" {
+        return Error("negative half-up or half-down tie")
+    }
+    if rounded("-2.5", 0, Up) != "-3" || rounded("-2.5", 0, Down) != "-2" {
+        return Error("negative away or toward zero tie")
+    }
+    if rounded("-2.5", 0, Ceiling) != "-2" || rounded("-2.5", 0, Floor) != "-3" {
+        return Error("negative directed tie")
+    }
+    if rounded("2.5001", 0, HalfEven) != "3" || rounded("2.4999", 0, HalfUp) != "2" {
+        return Error("positive near tie")
+    }
+    if rounded("-2.5001", 0, HalfEven) != "-3" || rounded("-2.4999", 0, HalfUp) != "-2" {
+        return Error("negative near tie")
+    }
+    Ok(())
+}
+
+@test
+pub fn overflow_is_typed_at_the_exact_signed_boundary() -> Result[(), String] {
+    let max = parsed("170141183460469231731687303715884105727")
+    let min = parsed("-170141183460469231731687303715884105728")
+    expect_text(result.unwrap(decimal.add(max, parsed("0"))),
+        "170141183460469231731687303715884105727")?
+    match decimal.add(max, parsed("1")) {
+        Error(Overflow) => (),
+        _ => return Error("positive boundary plus one did not overflow"),
+    }
+    expect_text(result.unwrap(decimal.sub(min, parsed("0"))),
+        "-170141183460469231731687303715884105728")?
+    match decimal.sub(min, parsed("1")) {
+        Error(Overflow) => (),
+        _ => return Error("negative boundary minus one did not overflow"),
+    }
+    match decimal.parse("170141183460469231731687303715884105728") {
+        Error(ParseOutOfRange) => (),
+        _ => return Error("positive boundary plus one parsed"),
+    }
+    match decimal.parse("-170141183460469231731687303715884105729") {
+        Error(ParseOutOfRange) => (),
+        _ => return Error("negative boundary minus one parsed"),
+    }
+    match decimal.mul(max, parsed("2")) {
+        Error(Overflow) => (),
+        _ => return Error("multiplication past the coefficient boundary did not overflow"),
+    }
+    Ok(())
+}
+
+@test
+pub fn division_uses_the_caller_scale_and_rounding_mode() -> Result[(), String] {
+    expect_text(result.unwrap(decimal.div(parsed("1"), parsed("2"), 3, Down)), "0.500")?
+    expect_text(result.unwrap(decimal.div(parsed("1"), parsed("3"), 2, HalfUp)), "0.33")?
+    expect_text(result.unwrap(decimal.div(parsed("1"), parsed("8"), 2, HalfEven)), "0.12")?
+    expect_text(result.unwrap(decimal.div(parsed("1"), parsed("8"), 2, HalfUp)), "0.13")?
+    expect_text(result.unwrap(decimal.div(parsed("-1"), parsed("8"), 2, Ceiling)), "-0.12")?
+    expect_text(result.unwrap(decimal.div(parsed("-1"), parsed("8"), 2, Floor)), "-0.13")?
+    match decimal.div(parsed("1"), parsed("0"), 2, HalfEven) {
+        Error(DivisionByZero) => Ok(()),
+        _ => Error("division by zero did not return its typed error"),
+    }
+}
+
+@test
+pub fn codec_carries_decimal_as_canonical_text() -> Result[(), String] {
+    let c: std.codec.Codec[decimal.Decimal] = std.codec.of()
+    let d = parsed("0.10")
+    let mut out: Bytes = list.new()
+    result.unwrap(std.codec.encode(c, d, mut out))
+    let round = result.unwrap(std.codec.decode(c, out))
+    if !decimal.same_representation(d, round) {
+        return Error("codec round trip changed coefficient or scale")
+    }
+    let text: std.codec.Codec[String] = std.codec.of()
+    let mut text_bytes: Bytes = list.new()
+    result.unwrap(std.codec.encode(text, "0.10", mut text_bytes))
+    if out != text_bytes {
+        return Error("decimal bytes are not exactly the canonical string bytes")
+    }
+    Ok(())
+}

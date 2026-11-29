@@ -1,0 +1,26 @@
+fn dec(take text: String) -> decimal.Decimal {
+    result.unwrap(decimal.parse(take text))
+}
+
+pub fn main() -> Result[(), Exit] {
+    let total = result.unwrap(decimal.add(dec("5.75"), dec("3.3")))
+    if decimal.print(total) != "9.05" {
+        return Error(Exit(status: 1))
+    }
+    let unit_price = result.unwrap(decimal.div(dec("10"), dec("4"), 2, HalfEven))
+    if decimal.print(unit_price) != "2.50" {
+        return Error(Exit(status: 2))
+    }
+    let scaled = result.unwrap(decimal.rescale(dec("2.5"), 0, HalfEven))
+    if decimal.print(scaled) != "2" {
+        return Error(Exit(status: 3))
+    }
+    let codec: std.codec.Codec[decimal.Decimal] = std.codec.of()
+    let mut encoded: Bytes = list.new()
+    result.unwrap(std.codec.encode(codec, dec("0.10"), mut encoded))
+    let round = result.unwrap(std.codec.decode(codec, encoded))
+    if !decimal.same_representation(round, dec("0.10")) {
+        return Error(Exit(status: 4))
+    }
+    Ok(())
+}
