@@ -6,9 +6,9 @@ hirsel.ai/decimal@1/decimal_laws/every_rounding_mode_decides_ties_and_near_ties 
 hirsel.ai/decimal@1/decimal_laws/exact_add_subtract_and_multiply_keep_their_scales src=915bd27391d487e0 sig=16c6baa5125efc84 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
 hirsel.ai/decimal@1/decimal_laws/overflow_is_typed_at_the_exact_signed_boundary src=d02326d3b19b9ebe sig=43fbeb5ad4f0c152 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
 hirsel.ai/decimal@1/decimal_laws/parse_print_round_trip_keeps_scale src=0502bc117e966f1c sig=aa27c21966602b68 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
-hirsel.ai/decimal@1/dectest/dectest_add src=ae933a0094a826d7 sig=34d31570865377d3 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
-hirsel.ai/decimal@1/dectest/dectest_compare src=df1b90cac7f8ef51 sig=e78af4771efa2d3f run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
-hirsel.ai/decimal@1/dectest/dectest_divide src=abb0dfd70be5be33 sig=926575fe86f2beeb run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
-hirsel.ai/decimal@1/dectest/dectest_multiply src=79c15e98ac2be108 sig=d58908aaee1e4671 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
-hirsel.ai/decimal@1/dectest/dectest_quantize src=f5ecb03386b58c2b sig=61eda962d72ec3b2 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
-hirsel.ai/decimal@1/dectest/dectest_subtract src=a6d0cebb2b975bed sig=31b268a35f97961b run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
+hirsel.ai/decimal@1/dectest/dectest_add src=0528a6c8bc5d6c42 sig=34d31570865377d3 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
+hirsel.ai/decimal@1/dectest/dectest_compare src=5bc38583f42ecbdb sig=e78af4771efa2d3f run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
+hirsel.ai/decimal@1/dectest/dectest_divide src=51475897b10031ce sig=926575fe86f2beeb run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
+hirsel.ai/decimal@1/dectest/dectest_multiply src=5e47818f8516c29c sig=d58908aaee1e4671 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
+hirsel.ai/decimal@1/dectest/dectest_quantize src=3d522aa91be9d3ec sig=61eda962d72ec3b2 run=1ddd99282e86b5b8 bug=- oracle=- rows=pending
+hirsel.ai/decimal@1/dectest/dectest_subtract src=12d0247a579f54f8 sig=31b268a35f97961b run=1ddd99282e86b5b8 bug=- oracle=- rows=pending

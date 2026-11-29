@@ -10,8 +10,9 @@ and signed 128-bit coefficient fit this package's documented representation.
 Rows using non-finite values, a wider arithmetic context, nonterminating exact
 division, unsupported quantize targets, or representation details outside this
 package are skipped. `cases.json` records every included row and the per-reason
-skip tally. Python's exact integer arithmetic is the independent oracle used to
-normalize expected fixed-point results before emission.
+skip tally. Exact integer arithmetic normalizes the fixed-point expected results, and
+every included row is independently checked against Python's `decimal` module
+with a 100-digit context before emission.
 
 Upstream copyright notices:
 

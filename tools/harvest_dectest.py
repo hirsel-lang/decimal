@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Harvest the IBM General Decimal Arithmetic cases into checked-in Hirsel fixtures."""
 import json, re, sys
+from decimal import Decimal, localcontext, ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, ROUND_UP
 from pathlib import Path
 
 MAX_SCALE=38
@@ -118,6 +119,47 @@ def exact_rescale(a,target,mode):
         out=round_scaled(coeff,10**(scale-target),neg,mode)
     return neg and out!=0,out,target
 
+PY_ROUNDING={
+    'half_even': ROUND_HALF_EVEN,
+    'half_up': ROUND_HALF_UP,
+    'half_down': ROUND_HALF_DOWN,
+    'up': ROUND_UP,
+    'down': ROUND_DOWN,
+    'ceiling': ROUND_CEILING,
+    'floor': ROUND_FLOOR,
+}
+
+def py_value(v):
+    neg,coeff,scale,_=v
+    # Tuple construction is exact; arithmetic constructors such as scaleb would
+    # otherwise round through the ambient decimal context.
+    return Decimal((1 if neg else 0,tuple(int(c) for c in str(coeff)),-scale))
+
+def python_oracle(op,x,y,target,rounding):
+    # One hundred digits exceed every exact value admitted by the signed
+    # 128-bit/scale-38 contract, including exact multiplication intermediates.
+    with localcontext() as ctx:
+        ctx.prec=100
+        ctx.Emax=999999
+        ctx.Emin=-999999
+        xd=py_value(x); yd=py_value(y)
+        if op=='add': return xd+yd
+        if op=='subtract': return xd-yd
+        if op=='multiply': return xd*yd
+        if op=='divide': return xd/yd
+        if op=='quantize': return xd.quantize(Decimal(1).scaleb(-target), rounding=PY_ROUNDING[rounding])
+        if op=='compare': return (xd>yd)-(xd<yd)
+    raise AssertionError(op)
+
+def oracle_matches_python(op,x,y,oracle,target,rounding):
+    try:
+        got=python_oracle(op,x,y,target,rounding)
+    except Exception:
+        return False
+    if op=='compare':
+        return got==oracle
+    return py_value((oracle[0],oracle[1],oracle[2],0))==got
+
 def parse_rows(path):
     rounding='half_even'; rows=[]
     for line in path.read_text(errors='replace').splitlines():
@@ -169,6 +211,7 @@ def main():
                 oracle=(neg,coeff,scale,0)
                 # Keep rows whose IBM expected value equals the exact fixed-point result.
                 if not same_numeric(oracle,z): skip(op,ident,'context-rounded or representation-only IBM result'); continue
+                if not oracle_matches_python(op,x,y,oracle,target,rounding): skip(op,ident,'Python decimal oracle disagrees'); continue
                 canon_expected=canon(neg,coeff,scale)
             else:
                 sa=max(x[2],y[2]); ca=x[1]*10**(sa-x[2]); cb=y[1]*10**(sa-y[2])
@@ -177,6 +220,7 @@ def main():
                 cmp=(ca>cb)-(ca<cb)
                 expected_cmp={'-1':-1,'0':0,'1':1}.get(expected_text.strip("'"))
                 if expected_cmp is None or expected_cmp!=cmp: skip(op,ident,'IBM comparison differs'); continue
+                if not oracle_matches_python(op,x,y,cmp,target,rounding): skip(op,ident,'Python decimal oracle disagrees'); continue
                 canon_expected=str(cmp)
             rec=dict(id=ident,op=op,x=args[0].strip("'"),y=args[1].strip("'"),expected=canon_expected,rounding=rounding,target=target)
             included[op].append(rec); records.append(dict(rec,status='run'))

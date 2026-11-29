@@ -57,7 +57,7 @@ the package loses `pure` or gains authority.
 The laws cover parse/print scale preservation, exact arithmetic, every rounding
 mode, numeric versus representation equality, the signed 128-bit boundary,
 division-by-zero, overflow, and canonical codec bytes. The differential corpus
-in `fixtures/dectest` is mechanically harvested from the IBM/Speleotrove
+in `fixtures/dectest` is mechanically harvested and cross-checked against Python's `decimal` module from the IBM/Speleotrove
 General Decimal Arithmetic Testcases 2.62. The current row accounting is in
 `fixtures/dectest/cases.json`; at generation time it ran 2,435 rows and skipped
 2,908 rows with machine-recorded reasons. Skips are dominated by inputs or
