@@ -79,6 +79,6 @@ hirsel laws check .
 tools/check-packed
 ```
 
-The GitHub Actions workflow uses the pinned `v0.4.1-pre` toolchain archive and
+The GitHub Actions workflow uses the pinned `v0.4.2-pre` toolchain archive and
 verifies its SHA-256 digest before running the laws, corpus, packed consumer,
 and authority audit.

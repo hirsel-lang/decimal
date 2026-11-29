@@ -9,7 +9,7 @@ pkg_v1.Package(
             ("laws/decimal_laws.hirsel", "decimal_laws"),
             ("fixtures/dectest/cases.hirsel", "dectest"),
         ],
-        limit: 268435456,
+        root_limit: Some(268435456),
         grants: [],
         runs: [],
     )),
