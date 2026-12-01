@@ -1,8 +1,8 @@
-fn parsed(take text: String) -> decimal.Decimal {
+fn parsed(take text: String) -> decimal.Fixed {
     result.unwrap(decimal.parse(take text))
 }
 
-fn expect_text(d: decimal.Decimal, expected: String) -> Result[(), String] {
+fn expect_text(d: decimal.Fixed, expected: String) -> Result[(), String] {
     if decimal.print(d) == expected {
         Ok(())
     } else {
@@ -152,17 +152,17 @@ pub fn division_uses_the_caller_scale_and_rounding_mode() -> Result[(), String] 
 
 @test
 pub fn codec_carries_decimal_as_canonical_text() -> Result[(), String] {
-    let c: std.codec.Codec[decimal.Decimal] = std.codec.of()
+    let c: std.codec.Codec[decimal.Fixed] = std.codec.of()
     let d = parsed("0.10")
     let mut out: Bytes = list.new()
-    result.unwrap(std.codec.encode(c, d, mut out))
+    result.unwrap(std.codec.encode(c, mut out, d))
     let round = result.unwrap(std.codec.decode(c, out))
     if !decimal.same_representation(d, round) {
         return Error("codec round trip changed coefficient or scale")
     }
     let text: std.codec.Codec[String] = std.codec.of()
     let mut text_bytes: Bytes = list.new()
-    result.unwrap(std.codec.encode(text, "0.10", mut text_bytes))
+    result.unwrap(std.codec.encode(text, mut text_bytes, "0.10"))
     if out != text_bytes {
         return Error("decimal bytes are not exactly the canonical string bytes")
     }

@@ -20,7 +20,7 @@ type Word128 {
     lo: u64,
 }
 
-pub opaque type Decimal: codec via String(to: decimal_text, from: parse) {
+pub opaque type Fixed: codec via String(to: decimal_text, from: parse) {
     negative: bool,
     hi: u64,
     lo: u64,
@@ -28,7 +28,7 @@ pub opaque type Decimal: codec via String(to: decimal_text, from: parse) {
     text: String,
 }
 
-fn decimal_text(d: Decimal) -> View[String] in d {
+fn decimal_text(d: Fixed) -> View[String] in d {
     view d.text
 }
 
@@ -38,22 +38,22 @@ pub fn max_scale() -> u32 {
 }
 
 /// The sign and magnitude limbs of the signed coefficient. Zero is never negative.
-pub fn coefficient_parts(d: Decimal) -> (bool, u64, u64) {
+pub fn coefficient_parts(d: Fixed) -> (bool, u64, u64) {
     (d.negative, d.hi, d.lo)
 }
 
 /// The decimal scale: value = coefficient × 10^-scale.
-pub fn scale(d: Decimal) -> u32 {
+pub fn scale(d: Fixed) -> u32 {
     d.scale
 }
 
 /// A copy of the canonical text. It keeps the scale, so 0.10 prints 0.10.
-pub fn print(d: Decimal) -> String {
+pub fn print(d: Fixed) -> String {
     string.from(d.text)
 }
 
 /// Whether coefficient, sign and scale are identical. Numeric equality is numeric_eq.
-pub fn same_representation(a: Decimal, b: Decimal) -> bool {
+pub fn same_representation(a: Fixed, b: Fixed) -> bool {
     a.negative == b.negative && a.hi == b.hi && a.lo == b.lo && a.scale == b.scale
 }
 
@@ -158,7 +158,7 @@ fn canonical_bytes(negative: bool, digits: Bytes, scale_digits: u32) -> Bytes {
     take out
 }
 
-fn finish(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal, DecimalError] {
+fn finish(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Fixed, DecimalError] {
     if out_scale > MAX_SCALE {
         return Error(Overflow)
     }
@@ -171,11 +171,10 @@ fn finish(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal,
     }
     let text_bytes = canonical_bytes(normalized_negative, digits, out_scale)
     let text = result.unwrap(string.from_utf8(take text_bytes))
-    Ok(Decimal(negative: normalized_negative, hi: w.hi, lo: w.lo, scale: out_scale,
-        text: take text))
+    Ok(Fixed(negative: normalized_negative, hi: w.hi, lo: w.lo, scale: out_scale, text: take text))
 }
 
-fn finish_parse(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal, ParseError] {
+fn finish_parse(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Fixed, ParseError] {
     match finish(negative, take digits, out_scale) {
         Ok(d) => Ok(d),
         Error(_) => Error(ParseOutOfRange),
@@ -190,7 +189,7 @@ fn is_digit(byte: u8) -> bool {
 /// Leading zeroes are canonicalized away; the fraction scale is kept. There is no
 /// locale, separator, NaN or infinity. A value outside the coefficient or scale
 /// range is ParseOutOfRange, never rounded.
-pub fn parse(take input: String) -> Result[Decimal, ParseError] {
+pub fn parse(take input: String) -> Result[Fixed, ParseError] {
     let b = string.as_bytes(input)
     let n = list.len(b)
     if n == 0 {
@@ -299,7 +298,7 @@ pub fn parse(take input: String) -> Result[Decimal, ParseError] {
     finish_parse(negative, take digits, int.narrow(parsed_scale))
 }
 
-fn digits_of(d: Decimal) -> Bytes {
+fn coefficient_digits(d: Fixed) -> Bytes {
     let b = string.as_bytes(d.text)
     let mut out: Bytes = list.with_capacity(list.len(b))
     for byte in b {
@@ -433,20 +432,20 @@ fn mul_mag(a: Bytes, b: Bytes) -> Bytes {
     strip_little_endian(take little)
 }
 
-fn aligned_digits(a: Decimal, b: Decimal) -> (Bytes, Bytes, u32) {
+fn aligned_digits(a: Fixed, b: Fixed) -> (Bytes, Bytes, u32) {
     let target = if a.scale > b.scale {
         a.scale
     } else {
         b.scale
     }
-    let da = digits_of(a)
-    let db = digits_of(b)
+    let da = coefficient_digits(a)
+    let db = coefficient_digits(b)
     let aa = with_zeros(da, int.widen(target - a.scale))
     let bb = with_zeros(db, int.widen(target - b.scale))
     (aa, bb, target)
 }
 
-fn add_signed(a: Decimal, b: Decimal, subtract: bool) -> Result[Decimal, DecimalError] {
+fn add_signed(a: Fixed, b: Fixed, subtract: bool) -> Result[Fixed, DecimalError] {
     let (aa, bb, target) = aligned_digits(a, b)
     let b_negative = if subtract {
         !b.negative
@@ -464,28 +463,28 @@ fn add_signed(a: Decimal, b: Decimal, subtract: bool) -> Result[Decimal, Decimal
 }
 
 /// Exact addition. The result scale is the greater input scale.
-pub fn add(a: Decimal, b: Decimal) -> Result[Decimal, DecimalError] {
+pub fn add(a: Fixed, b: Fixed) -> Result[Fixed, DecimalError] {
     add_signed(a, b, false)
 }
 
 /// Exact subtraction. The result scale is the greater input scale.
-pub fn sub(a: Decimal, b: Decimal) -> Result[Decimal, DecimalError] {
+pub fn sub(a: Fixed, b: Fixed) -> Result[Fixed, DecimalError] {
     add_signed(a, b, true)
 }
 
 /// Exact multiplication. The result scale is the sum of the input scales; a sum
 /// beyond max_scale is Overflow.
-pub fn mul(a: Decimal, b: Decimal) -> Result[Decimal, DecimalError] {
+pub fn mul(a: Fixed, b: Fixed) -> Result[Fixed, DecimalError] {
     let wide_scale: u64 = (int.widen(a.scale) : u64) + (int.widen(b.scale) : u64)
     if wide_scale > (int.widen(MAX_SCALE) : u64) {
         return Error(Overflow)
     }
-    let product = mul_mag(digits_of(a), digits_of(b))
+    let product = mul_mag(coefficient_digits(a), coefficient_digits(b))
     finish(a.negative != b.negative, take product, int.narrow(wide_scale))
 }
 
 /// Numeric comparison, with the scale ignored.
-pub fn compare(a: Decimal, b: Decimal) -> Order {
+pub fn compare(a: Fixed, b: Fixed) -> Order {
     let zero_a = a.hi == 0 && a.lo == 0
     let zero_b = b.hi == 0 && b.lo == 0
     if zero_a && zero_b {
@@ -511,7 +510,7 @@ pub fn compare(a: Decimal, b: Decimal) -> Order {
 }
 
 /// Numeric equality, with the scale ignored.
-pub fn numeric_eq(a: Decimal, b: Decimal) -> bool {
+pub fn numeric_eq(a: Fixed, b: Fixed) -> bool {
     compare(a, b) == Equal
 }
 
@@ -568,7 +567,7 @@ fn rounding_increment(quotient: Bytes, remainder: Bytes, denominator: Bytes, neg
 }
 
 fn divide_digits(numerator: Bytes, denominator: Bytes, negative: bool, out_scale: u32,
-    mode: Rounding) -> Result[Decimal, DecimalError] {
+    mode: Rounding) -> Result[Fixed, DecimalError] {
     let (take quotient, take remainder) = div_mod_mag(numerator, denominator)
     let rounded_quotient = if rounding_increment(quotient, remainder, denominator, negative, mode) {
         increment_mag(quotient)
@@ -580,19 +579,18 @@ fn divide_digits(numerator: Bytes, denominator: Bytes, negative: bool, out_scale
 
 /// Divides at an explicit target scale and rounding mode. Division by zero is
 /// DivisionByZero; a coefficient outside the signed 128-bit boundary is Overflow.
-pub fn div(a: Decimal, b: Decimal, target_scale: u32, mode: Rounding) -> Result[Decimal,
-    DecimalError] {
+pub fn div(a: Fixed, b: Fixed, target_scale: u32, mode: Rounding) -> Result[Fixed, DecimalError] {
     if target_scale > MAX_SCALE {
         return Error(Overflow)
     }
     if b.hi == 0 && b.lo == 0 {
         return Error(DivisionByZero)
     }
-    let numerator0 = digits_of(a)
+    let numerator0 = coefficient_digits(a)
     if list.len(numerator0) == 0 {
         return finish(false, list.new(), target_scale)
     }
-    let denominator0 = digits_of(b)
+    let denominator0 = coefficient_digits(b)
     let exponent: i64 = (int.widen(target_scale) : i64) + (int.widen(b.scale) : i64) - (int.widen(
         a.scale) : i64)
     let mut numerator = numerator0
@@ -616,11 +614,11 @@ fn power_digits(zeros: u64) -> Bytes {
 
 /// Rescales with an explicit rounding mode. Increasing scale is exact; decreasing
 /// scale rounds the coefficient by the caller's mode.
-pub fn rescale(d: Decimal, target_scale: u32, mode: Rounding) -> Result[Decimal, DecimalError] {
+pub fn rescale(d: Fixed, target_scale: u32, mode: Rounding) -> Result[Fixed, DecimalError] {
     if target_scale > MAX_SCALE {
         return Error(Overflow)
     }
-    let digits = digits_of(d)
+    let digits = coefficient_digits(d)
     if target_scale == d.scale {
         return finish(d.negative, take digits, target_scale)
     }

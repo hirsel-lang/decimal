@@ -2,7 +2,7 @@
 
 Exact fixed-point decimal arithmetic for Hirsel `std@1`.
 
-A `Decimal` is a signed integer coefficient and a scale: its value is
+A `decimal.Fixed` is a signed integer coefficient and a scale: its value is
 `coefficient × 10^-scale`. The coefficient is the full signed 128-bit integer
 range, stored internally as two 64-bit limbs, and the maximum scale is 38. That
 covers SQL `DECIMAL(38)` precision. Arithmetic never passes through a binary
@@ -27,7 +27,7 @@ floating-point value.
 - `compare` and `numeric_eq` compare numerical value and ignore scale.
   `same_representation` is the separate strict comparison of sign, coefficient,
   and scale.
-- `Decimal` has a `std.codec` mapping carried as its canonical decimal text.
+- `Fixed` has a `std.codec` mapping carried as its canonical decimal text.
   Consequently JSON-shaped encodings use a string, never a binary float.
 
 ## Example
