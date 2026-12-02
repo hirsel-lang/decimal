@@ -96,7 +96,7 @@ fn fits_coefficient(w: Word128, negative: bool) -> bool {
     if negative {
         w.hi < NEGATIVE_HI || (w.hi == NEGATIVE_HI && w.lo == 0)
     } else {
-        w.hi < POSITIVE_HI || w.hi == POSITIVE_HI
+        w.hi <= POSITIVE_HI
     }
 }
 
@@ -112,48 +112,25 @@ fn digits_to_word(digits: Bytes) -> Option[Word128] {
 }
 
 fn canonical_bytes(negative: bool, digits: Bytes, scale_digits: u32) -> Bytes {
-    let mut out: Bytes = list.with_capacity(list.len(digits) + int.widen(scale_digits) + 3)
     let len = list.len(digits)
-    let wide_scale: u64 = int.widen(scale_digits)
-    if negative && len != 0 {
+    let fraction: u64 = int.widen(scale_digits)
+    let whole = int.saturating_sub(len, fraction)
+    let mut out: Bytes = list.with_capacity(len + fraction + 3)
+    if negative {
         list.push(mut out, b'-')
     }
-    if wide_scale == 0 {
-        if len == 0 {
-            list.push(mut out, b'0')
-        } else {
-            for digit in digits {
-                list.push(mut out, digit + b'0')
-            }
-        }
-        return take out
-    }
-    if len == 0 {
+    if whole == 0 {
         list.push(mut out, b'0')
-        list.push(mut out, b'.')
-        for _ in 0u64 .. wide_scale {
-            list.push(mut out, b'0')
-        }
-        return take out
     }
-    if wide_scale >= len {
-        list.push(mut out, b'0')
-        list.push(mut out, b'.')
-        for _ in 0u64 .. wide_scale - len {
-            list.push(mut out, b'0')
-        }
-        for digit in digits {
-            list.push(mut out, digit + b'0')
-        }
-        return take out
-    }
-    let split = len - wide_scale
-    for i in 0u64 .. split {
+    for i in 0u64 .. whole {
         list.push(mut out, digits[i] + b'0')
     }
-    list.push(mut out, b'.')
-    for i in split .. len {
-        list.push(mut out, digits[i] + b'0')
+    if fraction > 0 {
+        list.push(mut out, b'.')
+        list.fill(mut out, int.saturating_sub(fraction, len), b'0')
+        for i in whole .. len {
+            list.push(mut out, digits[i] + b'0')
+        }
     }
     take out
 }
@@ -181,10 +158,6 @@ fn finish_parse(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Fi
     }
 }
 
-fn is_digit(byte: u8) -> bool {
-    byte >= b'0' && byte <= b'9'
-}
-
 /// Parses exact decimal text: sign, digits with an optional fraction and exponent.
 /// Leading zeroes are canonicalized away; the fraction scale is kept. There is no
 /// locale, separator, NaN or infinity. A value outside the coefficient or scale
@@ -204,7 +177,7 @@ pub fn parse(take input: String) -> Result[Fixed, ParseError] {
     let mut fraction_digits: u64 = 0
     let mut significant: u64 = 0
     let mut seen_nonzero = false
-    while at < n && is_digit(b[at]) {
+    while at < n && int.is_ascii_digit(b[at]) {
         saw_digit = true
         if seen_nonzero || b[at] != b'0' {
             seen_nonzero = true
@@ -214,7 +187,7 @@ pub fn parse(take input: String) -> Result[Fixed, ParseError] {
     }
     if at < n && b[at] == b'.' {
         at += 1
-        while at < n && is_digit(b[at]) {
+        while at < n && int.is_ascii_digit(b[at]) {
             saw_digit = true
             fraction_digits += 1
             if seen_nonzero || b[at] != b'0' {
@@ -236,19 +209,15 @@ pub fn parse(take input: String) -> Result[Fixed, ParseError] {
             at += 1
         }
         let exponent_start = at
-        while at < n && is_digit(b[at]) {
-            let digit: u64 = int.widen(b[at] - b'0')
-            exponent = match int.checked_mul(exponent, 10) {
-                Some(product) => match int.checked_add(product, digit) {
-                    Some(sum) => sum,
-                    None => U64_MAX,
-                },
-                None => U64_MAX,
-            }
+        while at < n && int.is_ascii_digit(b[at]) {
             at += 1
         }
         if at == exponent_start {
             return Error(ParseInvalid(at))
+        }
+        exponent = match int.parse_decimal_span(b, exponent_start, at, U64_MAX) {
+            Ok(value) => value,
+            Error(_) => U64_MAX,
         }
     }
     if at != n {
@@ -282,7 +251,7 @@ pub fn parse(take input: String) -> Result[Fixed, ParseError] {
     }
     let mut started = false
     while i < n && b[i] != b'e' && b[i] != b'E' {
-        if is_digit(b[i]) {
+        if int.is_ascii_digit(b[i]) {
             if started || b[i] != b'0' {
                 started = true
                 list.push(mut digits, b[i] - b'0')
@@ -302,7 +271,7 @@ fn coefficient_digits(d: Fixed) -> Bytes {
     let b = string.as_bytes(d.text)
     let mut out: Bytes = list.with_capacity(list.len(b))
     for byte in b {
-        if is_digit(byte) {
+        if int.is_ascii_digit(byte) {
             let digit = byte - b'0'
             if list.len(out) != 0 || digit != 0 {
                 list.push(mut out, digit)
@@ -313,21 +282,10 @@ fn coefficient_digits(d: Fixed) -> Bytes {
 }
 
 fn compare_mag(a: Bytes, b: Bytes) -> Order {
-    if list.len(a) < list.len(b) {
-        return Less
+    match order.compare(list.len(a), list.len(b)) {
+        Equal => list.compare_bytes(a, b),
+        other => other,
     }
-    if list.len(a) > list.len(b) {
-        return Greater
-    }
-    for i in 0u64 .. list.len(a) {
-        if a[i] < b[i] {
-            return Less
-        }
-        if a[i] > b[i] {
-            return Greater
-        }
-    }
-    Equal
 }
 
 fn with_zeros(a: Bytes, zeros: u64) -> Bytes {
@@ -336,9 +294,7 @@ fn with_zeros(a: Bytes, zeros: u64) -> Bytes {
     }
     let mut out: Bytes = list.with_capacity(list.len(a) + zeros)
     list.append(mut out, a)
-    for _ in 0u64 .. zeros {
-        list.push(mut out, 0)
-    }
+    list.fill(mut out, zeros, 0)
     take out
 }
 
@@ -351,11 +307,7 @@ fn strip_little_endian(take a: Bytes) -> Bytes {
 }
 
 fn add_mag(a: Bytes, b: Bytes) -> Bytes {
-    let width = if list.len(a) > list.len(b) {
-        list.len(a)
-    } else {
-        list.len(b)
-    }
+    let width = order.max(list.len(a), list.len(b))
     let mut little: Bytes = list.with_capacity(width + 1)
     let mut carry: u8 = 0
     for i in 0u64 .. width {
