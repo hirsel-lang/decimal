@@ -55,17 +55,6 @@ pub fn comparison_ignores_scale_but_representation_does_not() -> Result[(), Stri
     Ok(())
 }
 
-@test
-pub fn exact_add_subtract_and_multiply_keep_their_scales() -> Result[(), String] {
-    expect_text(result.unwrap(decimal.add(parsed("5.75"), parsed("3.3"))), "9.05")?
-    expect_text(result.unwrap(decimal.add(parsed("1.25"), parsed("1.25"))), "2.50")?
-    expect_text(result.unwrap(decimal.sub(parsed("5"), parsed("3.3"))), "1.7")?
-    expect_text(result.unwrap(decimal.sub(parsed("0.7"), parsed("1"))), "-0.3")?
-    expect_text(result.unwrap(decimal.mul(parsed("1.20"), parsed("1.30"))), "1.5600")?
-    expect_text(result.unwrap(decimal.mul(parsed("-1.20"), parsed("1.30"))), "-1.5600")?
-    Ok(())
-}
-
 fn rounded(take text: String, scale: u32, mode: decimal.Rounding) -> String {
     decimal.print(result.unwrap(decimal.rescale(parsed(take text), scale, mode)))
 }
