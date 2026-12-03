@@ -1,9 +1,9 @@
-fn dec(take text: String) -> decimal.Fixed {
+fn dec(take text: String) -> decimal.Decimal {
     result.unwrap(decimal.parse(take text))
 }
 
 pub fn main() -> Result[(), Exit] {
-    let total = result.unwrap(decimal.add(dec("5.75"), dec("3.3")))
+    let total: decimal.Decimal = result.unwrap(decimal.add(dec("5.75"), dec("3.3")))
     if decimal.print(total) != "9.05" {
         return Error(Exit(status: 1))
     }
@@ -15,12 +15,17 @@ pub fn main() -> Result[(), Exit] {
     if decimal.print(scaled) != "2" {
         return Error(Exit(status: 3))
     }
-    let codec: std.codec.Codec[decimal.Fixed] = std.codec.of()
+    let codec: std.codec.Codec[decimal.Decimal] = std.codec.of()
     let mut encoded: Bytes = list.new()
     result.unwrap(std.codec.encode(codec, mut encoded, dec("0.10")))
     let round = result.unwrap(std.codec.decode(codec, encoded))
     if !decimal.same_representation(round, dec("0.10")) {
         return Error(Exit(status: 4))
+    }
+    // Just above the binary64 midpoint, so std uses its core decimal fallback.
+    let above_halfway = result.unwrap(std.float.parse64("9007199254740993.0000000000000000001"))
+    if float.to_bits64(above_halfway) != 0x4340000000000001 {
+        return Error(Exit(status: 5))
     }
     Ok(())
 }

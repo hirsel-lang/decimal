@@ -1,8 +1,8 @@
-fn parsed(take text: String) -> decimal.Fixed {
+fn parsed(take text: String) -> decimal.Decimal {
     result.unwrap(decimal.parse(take text))
 }
 
-fn expect_text(d: decimal.Fixed, expected: String) -> Result[(), String] {
+fn expect_text(d: decimal.Decimal, expected: String) -> Result[(), String] {
     if decimal.print(d) == expected {
         Ok(())
     } else {
@@ -48,8 +48,8 @@ pub fn comparison_ignores_scale_but_representation_does_not() -> Result[(), Stri
     if decimal.same_representation(a, b) {
         return Error("same-representation ignored coefficient or scale")
     }
-    if decimal.compare(parsed("-2"), parsed("1")) != Less || decimal.compare(parsed("2"), parsed(
-        "1")) != Greater {
+    if decimal.compare(parsed("-2"), parsed("1")) != Less || decimal.compare(parsed("2"),
+        parsed("1")) != Greater {
         return Error("signed numeric ordering differed")
     }
     Ok(())
@@ -141,7 +141,7 @@ pub fn division_uses_the_caller_scale_and_rounding_mode() -> Result[(), String] 
 
 @test
 pub fn codec_carries_decimal_as_canonical_text() -> Result[(), String] {
-    let c: std.codec.Codec[decimal.Fixed] = std.codec.of()
+    let c: std.codec.Codec[decimal.Decimal] = std.codec.of()
     let d = parsed("0.10")
     let mut out: Bytes = list.new()
     result.unwrap(std.codec.encode(c, mut out, d))

@@ -2,7 +2,7 @@
 
 Exact fixed-point decimal arithmetic for Hirsel `std@1`.
 
-A `decimal.Fixed` is a signed integer coefficient and a scale: its value is
+A `decimal.Decimal` is a signed integer coefficient and a scale: its value is
 `coefficient × 10^-scale`. The coefficient is the full signed 128-bit integer
 range, stored internally as two 64-bit limbs, and the maximum scale is 38. That
 covers SQL `DECIMAL(38)` precision. Arithmetic never passes through a binary
@@ -27,13 +27,13 @@ floating-point value.
 - `compare` and `numeric_eq` compare numerical value and ignore scale.
   `same_representation` is the separate strict comparison of sign, coefficient,
   and scale.
-- `Fixed` has a `std.codec` mapping carried as its canonical decimal text.
+- `decimal.Decimal` has a `std.codec` mapping carried as its canonical decimal text.
   Consequently JSON-shaped encodings use a string, never a binary float.
 
 ## Example
 
 ```hirsel
-let price = result.unwrap(decimal.parse("5.75"))
+let price: decimal.Decimal = result.unwrap(decimal.parse("5.75"))
 let quantity = result.unwrap(decimal.parse("3.3"))
 let total = result.unwrap(decimal.add(price, quantity))
 // decimal.print(total) == "9.05"
@@ -74,11 +74,13 @@ python3 tools/harvest_dectest.py /tmp/ref-dectest
 ## Verification
 
 ```sh
-hirsel test . --locked --rerun --test-timeout 300
-hirsel laws check .
+hirsel fmt --check
+hirsel check --frozen
+hirsel audit --frozen
+hirsel test . --frozen --rerun -j 2 --backend cranelift,llvm
 tools/check-packed
 ```
 
-The GitHub Actions workflow uses the pinned `v0.4.2-pre` toolchain archive and
-verifies its SHA-256 digest before running the laws, corpus, packed consumer,
-and authority audit.
+These commands require Hirsel 0.4.4 with the `core_decimal` module rename.
+The GitHub Actions workflow still pins `v0.4.2-pre`, which rejects the package
+manifest.
