@@ -4,8 +4,11 @@ fn dec(take text: String) -> decimal.Decimal {
     result.unwrap(decimal.parse(take text))
 }
 
-fn expect_result(take name: String, take actual: Result[decimal.Decimal, decimal.DecimalError],
-    expected: String) -> Result[(), String] {
+fn expect_result(
+    take name: String,
+    take actual: Result[decimal.Decimal, decimal.DecimalError],
+    expected: String,
+) -> Result[(), String] {
     let Ok(value) = actual else {
         return Error(string.from(take name))
     }
@@ -16,8 +19,12 @@ fn expect_result(take name: String, take actual: Result[decimal.Decimal, decimal
     }
 }
 
-fn expect_compare(take name: String, take x: String, take y: String, expected: i64) -> Result[(),
-    String] {
+fn expect_compare(
+    take name: String,
+    take x: String,
+    take y: String,
+    expected: i64,
+) -> Result[(), String] {
     let got = decimal.compare(dec(take x), dec(take y))
     let numeric: i64 = match got {
         Less => -1,
@@ -166,20 +173,41 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx166", decimal.add(dec("7E+12"), dec("1.11")), "7000000000001.11")?
     expect_result("addx167", decimal.add(dec("1.11"), dec("7E+12")), "7000000000001.11")?
     expect_result("addx168", decimal.add(dec("-1"), dec("7E+12")), "6999999999999")?
-    expect_result("addx177", decimal.add(dec("0.444444444444444"), dec("0.555555555555556")),
-        "1.000000000000000")?
-    expect_result("addx178", decimal.add(dec("0.444444444444444"), dec("0.555555555555555")),
-        "0.999999999999999")?
-    expect_result("addx179", decimal.add(dec("0.444444444444444"), dec("0.555555555555554")),
-        "0.999999999999998")?
-    expect_result("addx180", decimal.add(dec("0.444444444444444"), dec("0.555555555555553")),
-        "0.999999999999997")?
-    expect_result("addx181", decimal.add(dec("0.444444444444444"), dec("0.555555555555552")),
-        "0.999999999999996")?
-    expect_result("addx182", decimal.add(dec("0.444444444444444"), dec("0.555555555555551")),
-        "0.999999999999995")?
-    expect_result("addx183", decimal.add(dec("0.444444444444444"), dec("0.555555555555550")),
-        "0.999999999999994")?
+    expect_result(
+        "addx177",
+        decimal.add(dec("0.444444444444444"), dec("0.555555555555556")),
+        "1.000000000000000",
+    )?
+    expect_result(
+        "addx178",
+        decimal.add(dec("0.444444444444444"), dec("0.555555555555555")),
+        "0.999999999999999",
+    )?
+    expect_result(
+        "addx179",
+        decimal.add(dec("0.444444444444444"), dec("0.555555555555554")),
+        "0.999999999999998",
+    )?
+    expect_result(
+        "addx180",
+        decimal.add(dec("0.444444444444444"), dec("0.555555555555553")),
+        "0.999999999999997",
+    )?
+    expect_result(
+        "addx181",
+        decimal.add(dec("0.444444444444444"), dec("0.555555555555552")),
+        "0.999999999999996",
+    )?
+    expect_result(
+        "addx182",
+        decimal.add(dec("0.444444444444444"), dec("0.555555555555551")),
+        "0.999999999999995",
+    )?
+    expect_result(
+        "addx183",
+        decimal.add(dec("0.444444444444444"), dec("0.555555555555550")),
+        "0.999999999999994",
+    )?
     expect_result("addx200", decimal.add(dec("123456789"), dec("0")), "123456789")?
     expect_result("addx216", decimal.add(dec("123456789"), dec("1")), "123456790")?
     expect_result("addx220", decimal.add(dec("123456789"), dec("0")), "123456789")?
@@ -274,8 +302,14 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx550", decimal.add(dec("0"), dec("12345678901")), "12345678901")?
     expect_result("addx551", decimal.add(dec("1234567896"), dec("0")), "1234567896")?
     expect_result("addx552", decimal.add(dec("0"), dec("1234567896")), "1234567896")?
-    expect_result("addx660", decimal.add(dec("98471198160.56524417578665886060"),
-        dec("-23994.14313393939743548945165462")), "98471174166.42211023638922337114834538")?
+    expect_result(
+        "addx660",
+        decimal.add(
+            dec("98471198160.56524417578665886060"),
+            dec("-23994.14313393939743548945165462"),
+        ),
+        "98471174166.42211023638922337114834538",
+    )?
     expect_result("addx701", decimal.add(dec("5.00"), dec("1.00E-3")), "5.00100")?
     expect_result("addx702", decimal.add(dec("00.00"), dec("0.000")), "0.000")?
     expect_result("addx703", decimal.add(dec("00.00"), dec("0E-3")), "0.000")?
@@ -343,162 +377,393 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx777", decimal.add(dec("1.0"), dec("0.0")), "1.0")?
     expect_result("addx778", decimal.add(dec("1.0"), dec("-0.0")), "1.0")?
     expect_result("addx1400", decimal.add(dec("0"), dec("1.23456789012345")), "1.23456789012345")?
-    expect_result("addx1401", decimal.add(dec("0"), dec("1.23456789012345E-1")),
-        "0.123456789012345")?
-    expect_result("addx1402", decimal.add(dec("0"), dec("1.23456789012345E-2")),
-        "0.0123456789012345")?
-    expect_result("addx1403", decimal.add(dec("0"), dec("1.23456789012345E-3")),
-        "0.00123456789012345")?
-    expect_result("addx1404", decimal.add(dec("0"), dec("1.23456789012345E-4")),
-        "0.000123456789012345")?
-    expect_result("addx1405", decimal.add(dec("0"), dec("1.23456789012345E-5")),
-        "0.0000123456789012345")?
-    expect_result("addx1406", decimal.add(dec("0"), dec("1.23456789012345E-6")),
-        "0.00000123456789012345")?
-    expect_result("addx1407", decimal.add(dec("0"), dec("1.23456789012345E-7")),
-        "0.000000123456789012345")?
-    expect_result("addx1408", decimal.add(dec("0"), dec("1.23456789012345E-8")),
-        "0.0000000123456789012345")?
-    expect_result("addx1409", decimal.add(dec("0"), dec("1.23456789012345E-9")),
-        "0.00000000123456789012345")?
-    expect_result("addx1410", decimal.add(dec("0"), dec("1.23456789012345E-10")),
-        "0.000000000123456789012345")?
-    expect_result("addx1411", decimal.add(dec("0"), dec("1.23456789012345E-11")),
-        "0.0000000000123456789012345")?
-    expect_result("addx1412", decimal.add(dec("0"), dec("1.23456789012345E-12")),
-        "0.00000000000123456789012345")?
-    expect_result("addx1413", decimal.add(dec("0"), dec("1.23456789012345E-13")),
-        "0.000000000000123456789012345")?
-    expect_result("addx1414", decimal.add(dec("0"), dec("1.23456789012345E-14")),
-        "0.0000000000000123456789012345")?
-    expect_result("addx1415", decimal.add(dec("0"), dec("1.23456789012345E-15")),
-        "0.00000000000000123456789012345")?
-    expect_result("addx1416", decimal.add(dec("0"), dec("1.23456789012345E-16")),
-        "0.000000000000000123456789012345")?
-    expect_result("addx1417", decimal.add(dec("0"), dec("1.23456789012345E-17")),
-        "0.0000000000000000123456789012345")?
-    expect_result("addx1418", decimal.add(dec("0"), dec("1.23456789012345E-18")),
-        "0.00000000000000000123456789012345")?
-    expect_result("addx1419", decimal.add(dec("0"), dec("1.23456789012345E-19")),
-        "0.000000000000000000123456789012345")?
+    expect_result(
+        "addx1401",
+        decimal.add(dec("0"), dec("1.23456789012345E-1")),
+        "0.123456789012345",
+    )?
+    expect_result(
+        "addx1402",
+        decimal.add(dec("0"), dec("1.23456789012345E-2")),
+        "0.0123456789012345",
+    )?
+    expect_result(
+        "addx1403",
+        decimal.add(dec("0"), dec("1.23456789012345E-3")),
+        "0.00123456789012345",
+    )?
+    expect_result(
+        "addx1404",
+        decimal.add(dec("0"), dec("1.23456789012345E-4")),
+        "0.000123456789012345",
+    )?
+    expect_result(
+        "addx1405",
+        decimal.add(dec("0"), dec("1.23456789012345E-5")),
+        "0.0000123456789012345",
+    )?
+    expect_result(
+        "addx1406",
+        decimal.add(dec("0"), dec("1.23456789012345E-6")),
+        "0.00000123456789012345",
+    )?
+    expect_result(
+        "addx1407",
+        decimal.add(dec("0"), dec("1.23456789012345E-7")),
+        "0.000000123456789012345",
+    )?
+    expect_result(
+        "addx1408",
+        decimal.add(dec("0"), dec("1.23456789012345E-8")),
+        "0.0000000123456789012345",
+    )?
+    expect_result(
+        "addx1409",
+        decimal.add(dec("0"), dec("1.23456789012345E-9")),
+        "0.00000000123456789012345",
+    )?
+    expect_result(
+        "addx1410",
+        decimal.add(dec("0"), dec("1.23456789012345E-10")),
+        "0.000000000123456789012345",
+    )?
+    expect_result(
+        "addx1411",
+        decimal.add(dec("0"), dec("1.23456789012345E-11")),
+        "0.0000000000123456789012345",
+    )?
+    expect_result(
+        "addx1412",
+        decimal.add(dec("0"), dec("1.23456789012345E-12")),
+        "0.00000000000123456789012345",
+    )?
+    expect_result(
+        "addx1413",
+        decimal.add(dec("0"), dec("1.23456789012345E-13")),
+        "0.000000000000123456789012345",
+    )?
+    expect_result(
+        "addx1414",
+        decimal.add(dec("0"), dec("1.23456789012345E-14")),
+        "0.0000000000000123456789012345",
+    )?
+    expect_result(
+        "addx1415",
+        decimal.add(dec("0"), dec("1.23456789012345E-15")),
+        "0.00000000000000123456789012345",
+    )?
+    expect_result(
+        "addx1416",
+        decimal.add(dec("0"), dec("1.23456789012345E-16")),
+        "0.000000000000000123456789012345",
+    )?
+    expect_result(
+        "addx1417",
+        decimal.add(dec("0"), dec("1.23456789012345E-17")),
+        "0.0000000000000000123456789012345",
+    )?
+    expect_result(
+        "addx1418",
+        decimal.add(dec("0"), dec("1.23456789012345E-18")),
+        "0.00000000000000000123456789012345",
+    )?
+    expect_result(
+        "addx1419",
+        decimal.add(dec("0"), dec("1.23456789012345E-19")),
+        "0.000000000000000000123456789012345",
+    )?
     expect_result("addx1420", decimal.add(dec("0"), dec("1.123456789012345")), "1.123456789012345")?
-    expect_result("addx1421", decimal.add(dec("0"), dec("1.123456789012345E-1")),
-        "0.1123456789012345")?
-    expect_result("addx1422", decimal.add(dec("0"), dec("1.123456789012345E-2")),
-        "0.01123456789012345")?
-    expect_result("addx1423", decimal.add(dec("0"), dec("1.123456789012345E-3")),
-        "0.001123456789012345")?
-    expect_result("addx1424", decimal.add(dec("0"), dec("1.123456789012345E-4")),
-        "0.0001123456789012345")?
-    expect_result("addx1425", decimal.add(dec("0"), dec("1.123456789012345E-5")),
-        "0.00001123456789012345")?
-    expect_result("addx1426", decimal.add(dec("0"), dec("1.123456789012345E-6")),
-        "0.000001123456789012345")?
-    expect_result("addx1427", decimal.add(dec("0"), dec("1.123456789012345E-7")),
-        "0.0000001123456789012345")?
-    expect_result("addx1428", decimal.add(dec("0"), dec("1.123456789012345E-8")),
-        "0.00000001123456789012345")?
-    expect_result("addx1429", decimal.add(dec("0"), dec("1.123456789012345E-9")),
-        "0.000000001123456789012345")?
-    expect_result("addx1430", decimal.add(dec("0"), dec("1.123456789012345E-10")),
-        "0.0000000001123456789012345")?
-    expect_result("addx1431", decimal.add(dec("0"), dec("1.123456789012345E-11")),
-        "0.00000000001123456789012345")?
-    expect_result("addx1432", decimal.add(dec("0"), dec("1.123456789012345E-12")),
-        "0.000000000001123456789012345")?
-    expect_result("addx1433", decimal.add(dec("0"), dec("1.123456789012345E-13")),
-        "0.0000000000001123456789012345")?
-    expect_result("addx1434", decimal.add(dec("0"), dec("1.123456789012345E-14")),
-        "0.00000000000001123456789012345")?
-    expect_result("addx1435", decimal.add(dec("0"), dec("1.123456789012345E-15")),
-        "0.000000000000001123456789012345")?
-    expect_result("addx1436", decimal.add(dec("0"), dec("1.123456789012345E-16")),
-        "0.0000000000000001123456789012345")?
-    expect_result("addx1437", decimal.add(dec("0"), dec("1.123456789012345E-17")),
-        "0.00000000000000001123456789012345")?
-    expect_result("addx1438", decimal.add(dec("0"), dec("1.123456789012345E-18")),
-        "0.000000000000000001123456789012345")?
-    expect_result("addx1439", decimal.add(dec("0"), dec("1.123456789012345E-19")),
-        "0.0000000000000000001123456789012345")?
+    expect_result(
+        "addx1421",
+        decimal.add(dec("0"), dec("1.123456789012345E-1")),
+        "0.1123456789012345",
+    )?
+    expect_result(
+        "addx1422",
+        decimal.add(dec("0"), dec("1.123456789012345E-2")),
+        "0.01123456789012345",
+    )?
+    expect_result(
+        "addx1423",
+        decimal.add(dec("0"), dec("1.123456789012345E-3")),
+        "0.001123456789012345",
+    )?
+    expect_result(
+        "addx1424",
+        decimal.add(dec("0"), dec("1.123456789012345E-4")),
+        "0.0001123456789012345",
+    )?
+    expect_result(
+        "addx1425",
+        decimal.add(dec("0"), dec("1.123456789012345E-5")),
+        "0.00001123456789012345",
+    )?
+    expect_result(
+        "addx1426",
+        decimal.add(dec("0"), dec("1.123456789012345E-6")),
+        "0.000001123456789012345",
+    )?
+    expect_result(
+        "addx1427",
+        decimal.add(dec("0"), dec("1.123456789012345E-7")),
+        "0.0000001123456789012345",
+    )?
+    expect_result(
+        "addx1428",
+        decimal.add(dec("0"), dec("1.123456789012345E-8")),
+        "0.00000001123456789012345",
+    )?
+    expect_result(
+        "addx1429",
+        decimal.add(dec("0"), dec("1.123456789012345E-9")),
+        "0.000000001123456789012345",
+    )?
+    expect_result(
+        "addx1430",
+        decimal.add(dec("0"), dec("1.123456789012345E-10")),
+        "0.0000000001123456789012345",
+    )?
+    expect_result(
+        "addx1431",
+        decimal.add(dec("0"), dec("1.123456789012345E-11")),
+        "0.00000000001123456789012345",
+    )?
+    expect_result(
+        "addx1432",
+        decimal.add(dec("0"), dec("1.123456789012345E-12")),
+        "0.000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1433",
+        decimal.add(dec("0"), dec("1.123456789012345E-13")),
+        "0.0000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1434",
+        decimal.add(dec("0"), dec("1.123456789012345E-14")),
+        "0.00000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1435",
+        decimal.add(dec("0"), dec("1.123456789012345E-15")),
+        "0.000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1436",
+        decimal.add(dec("0"), dec("1.123456789012345E-16")),
+        "0.0000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1437",
+        decimal.add(dec("0"), dec("1.123456789012345E-17")),
+        "0.00000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1438",
+        decimal.add(dec("0"), dec("1.123456789012345E-18")),
+        "0.000000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1439",
+        decimal.add(dec("0"), dec("1.123456789012345E-19")),
+        "0.0000000000000000001123456789012345",
+    )?
     expect_result("addx1440", decimal.add(dec("1.123456789012345"), dec("0")), "1.123456789012345")?
-    expect_result("addx1441", decimal.add(dec("1.123456789012345E-1"), dec("0")),
-        "0.1123456789012345")?
-    expect_result("addx1442", decimal.add(dec("1.123456789012345E-2"), dec("0")),
-        "0.01123456789012345")?
-    expect_result("addx1443", decimal.add(dec("1.123456789012345E-3"), dec("0")),
-        "0.001123456789012345")?
-    expect_result("addx1444", decimal.add(dec("1.123456789012345E-4"), dec("0")),
-        "0.0001123456789012345")?
-    expect_result("addx1445", decimal.add(dec("1.123456789012345E-5"), dec("0")),
-        "0.00001123456789012345")?
-    expect_result("addx1446", decimal.add(dec("1.123456789012345E-6"), dec("0")),
-        "0.000001123456789012345")?
-    expect_result("addx1447", decimal.add(dec("1.123456789012345E-7"), dec("0")),
-        "0.0000001123456789012345")?
-    expect_result("addx1448", decimal.add(dec("1.123456789012345E-8"), dec("0")),
-        "0.00000001123456789012345")?
-    expect_result("addx1449", decimal.add(dec("1.123456789012345E-9"), dec("0")),
-        "0.000000001123456789012345")?
-    expect_result("addx1450", decimal.add(dec("1.123456789012345E-10"), dec("0")),
-        "0.0000000001123456789012345")?
-    expect_result("addx1451", decimal.add(dec("1.123456789012345E-11"), dec("0")),
-        "0.00000000001123456789012345")?
-    expect_result("addx1452", decimal.add(dec("1.123456789012345E-12"), dec("0")),
-        "0.000000000001123456789012345")?
-    expect_result("addx1453", decimal.add(dec("1.123456789012345E-13"), dec("0")),
-        "0.0000000000001123456789012345")?
-    expect_result("addx1454", decimal.add(dec("1.123456789012345E-14"), dec("0")),
-        "0.00000000000001123456789012345")?
-    expect_result("addx1455", decimal.add(dec("1.123456789012345E-15"), dec("0")),
-        "0.000000000000001123456789012345")?
-    expect_result("addx1456", decimal.add(dec("1.123456789012345E-16"), dec("0")),
-        "0.0000000000000001123456789012345")?
-    expect_result("addx1457", decimal.add(dec("1.123456789012345E-17"), dec("0")),
-        "0.00000000000000001123456789012345")?
-    expect_result("addx1458", decimal.add(dec("1.123456789012345E-18"), dec("0")),
-        "0.000000000000000001123456789012345")?
-    expect_result("addx1459", decimal.add(dec("1.123456789012345E-19"), dec("0")),
-        "0.0000000000000000001123456789012345")?
-    expect_result("addx1460", decimal.add(dec("1.123456789012345"), dec("0E-0")),
-        "1.123456789012345")?
-    expect_result("addx1461", decimal.add(dec("1.123456789012345"), dec("0E-1")),
-        "1.123456789012345")?
-    expect_result("addx1462", decimal.add(dec("1.123456789012345"), dec("0E-2")),
-        "1.123456789012345")?
-    expect_result("addx1463", decimal.add(dec("1.123456789012345"), dec("0E-3")),
-        "1.123456789012345")?
-    expect_result("addx1464", decimal.add(dec("1.123456789012345"), dec("0E-4")),
-        "1.123456789012345")?
-    expect_result("addx1465", decimal.add(dec("1.123456789012345"), dec("0E-5")),
-        "1.123456789012345")?
-    expect_result("addx1466", decimal.add(dec("1.123456789012345"), dec("0E-6")),
-        "1.123456789012345")?
-    expect_result("addx1467", decimal.add(dec("1.123456789012345"), dec("0E-7")),
-        "1.123456789012345")?
-    expect_result("addx1468", decimal.add(dec("1.123456789012345"), dec("0E-8")),
-        "1.123456789012345")?
-    expect_result("addx1469", decimal.add(dec("1.123456789012345"), dec("0E-9")),
-        "1.123456789012345")?
-    expect_result("addx1470", decimal.add(dec("1.123456789012345"), dec("0E-10")),
-        "1.123456789012345")?
-    expect_result("addx1471", decimal.add(dec("1.123456789012345"), dec("0E-11")),
-        "1.123456789012345")?
-    expect_result("addx1472", decimal.add(dec("1.123456789012345"), dec("0E-12")),
-        "1.123456789012345")?
-    expect_result("addx1473", decimal.add(dec("1.123456789012345"), dec("0E-13")),
-        "1.123456789012345")?
-    expect_result("addx1474", decimal.add(dec("1.123456789012345"), dec("0E-14")),
-        "1.123456789012345")?
-    expect_result("addx1475", decimal.add(dec("1.123456789012345"), dec("0E-15")),
-        "1.123456789012345")?
-    expect_result("addx1476", decimal.add(dec("1.123456789012345"), dec("0E-16")),
-        "1.1234567890123450")?
-    expect_result("addx1477", decimal.add(dec("1.123456789012345"), dec("0E-17")),
-        "1.12345678901234500")?
-    expect_result("addx1478", decimal.add(dec("1.123456789012345"), dec("0E-18")),
-        "1.123456789012345000")?
-    expect_result("addx1479", decimal.add(dec("1.123456789012345"), dec("0E-19")),
-        "1.1234567890123450000")?
+    expect_result(
+        "addx1441",
+        decimal.add(dec("1.123456789012345E-1"), dec("0")),
+        "0.1123456789012345",
+    )?
+    expect_result(
+        "addx1442",
+        decimal.add(dec("1.123456789012345E-2"), dec("0")),
+        "0.01123456789012345",
+    )?
+    expect_result(
+        "addx1443",
+        decimal.add(dec("1.123456789012345E-3"), dec("0")),
+        "0.001123456789012345",
+    )?
+    expect_result(
+        "addx1444",
+        decimal.add(dec("1.123456789012345E-4"), dec("0")),
+        "0.0001123456789012345",
+    )?
+    expect_result(
+        "addx1445",
+        decimal.add(dec("1.123456789012345E-5"), dec("0")),
+        "0.00001123456789012345",
+    )?
+    expect_result(
+        "addx1446",
+        decimal.add(dec("1.123456789012345E-6"), dec("0")),
+        "0.000001123456789012345",
+    )?
+    expect_result(
+        "addx1447",
+        decimal.add(dec("1.123456789012345E-7"), dec("0")),
+        "0.0000001123456789012345",
+    )?
+    expect_result(
+        "addx1448",
+        decimal.add(dec("1.123456789012345E-8"), dec("0")),
+        "0.00000001123456789012345",
+    )?
+    expect_result(
+        "addx1449",
+        decimal.add(dec("1.123456789012345E-9"), dec("0")),
+        "0.000000001123456789012345",
+    )?
+    expect_result(
+        "addx1450",
+        decimal.add(dec("1.123456789012345E-10"), dec("0")),
+        "0.0000000001123456789012345",
+    )?
+    expect_result(
+        "addx1451",
+        decimal.add(dec("1.123456789012345E-11"), dec("0")),
+        "0.00000000001123456789012345",
+    )?
+    expect_result(
+        "addx1452",
+        decimal.add(dec("1.123456789012345E-12"), dec("0")),
+        "0.000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1453",
+        decimal.add(dec("1.123456789012345E-13"), dec("0")),
+        "0.0000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1454",
+        decimal.add(dec("1.123456789012345E-14"), dec("0")),
+        "0.00000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1455",
+        decimal.add(dec("1.123456789012345E-15"), dec("0")),
+        "0.000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1456",
+        decimal.add(dec("1.123456789012345E-16"), dec("0")),
+        "0.0000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1457",
+        decimal.add(dec("1.123456789012345E-17"), dec("0")),
+        "0.00000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1458",
+        decimal.add(dec("1.123456789012345E-18"), dec("0")),
+        "0.000000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1459",
+        decimal.add(dec("1.123456789012345E-19"), dec("0")),
+        "0.0000000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx1460",
+        decimal.add(dec("1.123456789012345"), dec("0E-0")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1461",
+        decimal.add(dec("1.123456789012345"), dec("0E-1")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1462",
+        decimal.add(dec("1.123456789012345"), dec("0E-2")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1463",
+        decimal.add(dec("1.123456789012345"), dec("0E-3")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1464",
+        decimal.add(dec("1.123456789012345"), dec("0E-4")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1465",
+        decimal.add(dec("1.123456789012345"), dec("0E-5")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1466",
+        decimal.add(dec("1.123456789012345"), dec("0E-6")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1467",
+        decimal.add(dec("1.123456789012345"), dec("0E-7")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1468",
+        decimal.add(dec("1.123456789012345"), dec("0E-8")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1469",
+        decimal.add(dec("1.123456789012345"), dec("0E-9")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1470",
+        decimal.add(dec("1.123456789012345"), dec("0E-10")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1471",
+        decimal.add(dec("1.123456789012345"), dec("0E-11")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1472",
+        decimal.add(dec("1.123456789012345"), dec("0E-12")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1473",
+        decimal.add(dec("1.123456789012345"), dec("0E-13")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1474",
+        decimal.add(dec("1.123456789012345"), dec("0E-14")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1475",
+        decimal.add(dec("1.123456789012345"), dec("0E-15")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx1476",
+        decimal.add(dec("1.123456789012345"), dec("0E-16")),
+        "1.1234567890123450",
+    )?
+    expect_result(
+        "addx1477",
+        decimal.add(dec("1.123456789012345"), dec("0E-17")),
+        "1.12345678901234500",
+    )?
+    expect_result(
+        "addx1478",
+        decimal.add(dec("1.123456789012345"), dec("0E-18")),
+        "1.123456789012345000",
+    )?
+    expect_result(
+        "addx1479",
+        decimal.add(dec("1.123456789012345"), dec("0E-19")),
+        "1.1234567890123450000",
+    )?
     expect_result("addx1500", decimal.add(dec("0"), dec("0E-19")), "0.0000000000000000000")?
     expect_result("addx1501", decimal.add(dec("-0"), dec("0E-19")), "0.0000000000000000000")?
     expect_result("addx1502", decimal.add(dec("0"), dec("-0E-19")), "0.0000000000000000000")?
@@ -561,10 +826,16 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx6032", decimal.add(dec("0.9998"), dec("0.0001")), "0.9999")?
     expect_result("addx6033", decimal.add(dec("0.9998"), dec("0.0002")), "1.0000")?
     expect_result("addx6034", decimal.add(dec("0.9998"), dec("0.0003")), "1.0001")?
-    expect_result("addx6039", decimal.add(dec("700000"), dec("10000e+16")),
-        "100000000000000700000")?
-    expect_result("addx6045", decimal.add(dec("10000e+16"), dec("700000")),
-        "100000000000000700000")?
+    expect_result(
+        "addx6039",
+        decimal.add(dec("700000"), dec("10000e+16")),
+        "100000000000000700000",
+    )?
+    expect_result(
+        "addx6045",
+        decimal.add(dec("10000e+16"), dec("700000")),
+        "100000000000000700000",
+    )?
     expect_result("addx6046", decimal.add(dec("10000e+9"), dec("7")), "10000000000007")?
     expect_result("addx6047", decimal.add(dec("10000e+9"), dec("70")), "10000000000070")?
     expect_result("addx6048", decimal.add(dec("10000e+9"), dec("700")), "10000000000700")?
@@ -584,8 +855,11 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx6065", decimal.add(dec("1"), dec("0.000001")), "1.000001")?
     expect_result("addx6066", decimal.add(dec("1"), dec("0.0000001")), "1.0000001")?
     expect_result("addx6067", decimal.add(dec("1"), dec("0.00000001")), "1.00000001")?
-    expect_result("addx6068", decimal.add(dec("99999999999999123456789"), dec(
-        "-99999999999999E+9")), "123456789")?
+    expect_result(
+        "addx6068",
+        decimal.add(dec("99999999999999123456789"), dec("-99999999999999E+9")),
+        "123456789",
+    )?
     expect_result("addx6070", decimal.add(dec("1"), dec("0")), "1")?
     expect_result("addx6071", decimal.add(dec("1"), dec("0.")), "1")?
     expect_result("addx6072", decimal.add(dec("1"), dec(".0")), "1.0")?
@@ -679,20 +953,41 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx6166", decimal.add(dec("7E+13"), dec("1.11")), "70000000000001.11")?
     expect_result("addx6167", decimal.add(dec("1.11"), dec("7E+13")), "70000000000001.11")?
     expect_result("addx6168", decimal.add(dec("-1"), dec("7E+13")), "69999999999999")?
-    expect_result("addx6177", decimal.add(dec("0.4444444444444444"), dec("0.5555555555555556")),
-        "1.0000000000000000")?
-    expect_result("addx6178", decimal.add(dec("0.4444444444444444"), dec("0.5555555555555555")),
-        "0.9999999999999999")?
-    expect_result("addx6179", decimal.add(dec("0.4444444444444444"), dec("0.5555555555555554")),
-        "0.9999999999999998")?
-    expect_result("addx6180", decimal.add(dec("0.4444444444444444"), dec("0.5555555555555553")),
-        "0.9999999999999997")?
-    expect_result("addx6181", decimal.add(dec("0.4444444444444444"), dec("0.5555555555555552")),
-        "0.9999999999999996")?
-    expect_result("addx6182", decimal.add(dec("0.4444444444444444"), dec("0.5555555555555551")),
-        "0.9999999999999995")?
-    expect_result("addx6183", decimal.add(dec("0.4444444444444444"), dec("0.5555555555555550")),
-        "0.9999999999999994")?
+    expect_result(
+        "addx6177",
+        decimal.add(dec("0.4444444444444444"), dec("0.5555555555555556")),
+        "1.0000000000000000",
+    )?
+    expect_result(
+        "addx6178",
+        decimal.add(dec("0.4444444444444444"), dec("0.5555555555555555")),
+        "0.9999999999999999",
+    )?
+    expect_result(
+        "addx6179",
+        decimal.add(dec("0.4444444444444444"), dec("0.5555555555555554")),
+        "0.9999999999999998",
+    )?
+    expect_result(
+        "addx6180",
+        decimal.add(dec("0.4444444444444444"), dec("0.5555555555555553")),
+        "0.9999999999999997",
+    )?
+    expect_result(
+        "addx6181",
+        decimal.add(dec("0.4444444444444444"), dec("0.5555555555555552")),
+        "0.9999999999999996",
+    )?
+    expect_result(
+        "addx6182",
+        decimal.add(dec("0.4444444444444444"), dec("0.5555555555555551")),
+        "0.9999999999999995",
+    )?
+    expect_result(
+        "addx6183",
+        decimal.add(dec("0.4444444444444444"), dec("0.5555555555555550")),
+        "0.9999999999999994",
+    )?
     expect_result("addx6200", decimal.add(dec("6543210123456789"), dec("0")), "6543210123456789")?
     expect_result("addx6216", decimal.add(dec("6543210123456789"), dec("1")), "6543210123456790")?
     expect_result("addx6220", decimal.add(dec("6543210123456789"), dec("0")), "6543210123456789")?
@@ -766,10 +1061,16 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx6502", decimal.add(dec("77e-16"), dec("-1")), "-0.9999999999999923")?
     expect_result("addx6510", decimal.add(dec("77e-14"), dec("-10")), "-9.99999999999923")?
     expect_result("addx6511", decimal.add(dec("77e-15"), dec("-10")), "-9.999999999999923")?
-    expect_result("addx6521", decimal.add(dec("101234562345678000"), dec("0")),
-        "101234562345678000")?
-    expect_result("addx6522", decimal.add(dec("0"), dec("101234562345678000")),
-        "101234562345678000")?
+    expect_result(
+        "addx6521",
+        decimal.add(dec("101234562345678000"), dec("0")),
+        "101234562345678000",
+    )?
+    expect_result(
+        "addx6522",
+        decimal.add(dec("0"), dec("101234562345678000")),
+        "101234562345678000",
+    )?
     expect_result("addx6523", decimal.add(dec("10123456234567800"), dec("0")), "10123456234567800")?
     expect_result("addx6524", decimal.add(dec("0"), dec("10123456234567800")), "10123456234567800")?
     expect_result("addx6525", decimal.add(dec("10123456234567890"), dec("0")), "10123456234567890")?
@@ -840,126 +1141,306 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx6776", decimal.add(dec("-1.0"), dec("-0.0")), "-1.0")?
     expect_result("addx6777", decimal.add(dec("1.0"), dec("0.0")), "1.0")?
     expect_result("addx6778", decimal.add(dec("1.0"), dec("-0.0")), "1.0")?
-    expect_result("addx61420", decimal.add(dec("0"), dec("1.123456789012345")),
-        "1.123456789012345")?
-    expect_result("addx61421", decimal.add(dec("0"), dec("1.123456789012345E-1")),
-        "0.1123456789012345")?
-    expect_result("addx61422", decimal.add(dec("0"), dec("1.123456789012345E-2")),
-        "0.01123456789012345")?
-    expect_result("addx61423", decimal.add(dec("0"), dec("1.123456789012345E-3")),
-        "0.001123456789012345")?
-    expect_result("addx61424", decimal.add(dec("0"), dec("1.123456789012345E-4")),
-        "0.0001123456789012345")?
-    expect_result("addx61425", decimal.add(dec("0"), dec("1.123456789012345E-5")),
-        "0.00001123456789012345")?
-    expect_result("addx61426", decimal.add(dec("0"), dec("1.123456789012345E-6")),
-        "0.000001123456789012345")?
-    expect_result("addx61427", decimal.add(dec("0"), dec("1.123456789012345E-7")),
-        "0.0000001123456789012345")?
-    expect_result("addx61428", decimal.add(dec("0"), dec("1.123456789012345E-8")),
-        "0.00000001123456789012345")?
-    expect_result("addx61429", decimal.add(dec("0"), dec("1.123456789012345E-9")),
-        "0.000000001123456789012345")?
-    expect_result("addx61430", decimal.add(dec("0"), dec("1.123456789012345E-10")),
-        "0.0000000001123456789012345")?
-    expect_result("addx61431", decimal.add(dec("0"), dec("1.123456789012345E-11")),
-        "0.00000000001123456789012345")?
-    expect_result("addx61432", decimal.add(dec("0"), dec("1.123456789012345E-12")),
-        "0.000000000001123456789012345")?
-    expect_result("addx61433", decimal.add(dec("0"), dec("1.123456789012345E-13")),
-        "0.0000000000001123456789012345")?
-    expect_result("addx61434", decimal.add(dec("0"), dec("1.123456789012345E-14")),
-        "0.00000000000001123456789012345")?
-    expect_result("addx61435", decimal.add(dec("0"), dec("1.123456789012345E-15")),
-        "0.000000000000001123456789012345")?
-    expect_result("addx61436", decimal.add(dec("0"), dec("1.123456789012345E-16")),
-        "0.0000000000000001123456789012345")?
-    expect_result("addx61437", decimal.add(dec("0"), dec("1.123456789012345E-17")),
-        "0.00000000000000001123456789012345")?
-    expect_result("addx61438", decimal.add(dec("0"), dec("1.123456789012345E-18")),
-        "0.000000000000000001123456789012345")?
-    expect_result("addx61439", decimal.add(dec("0"), dec("1.123456789012345E-19")),
-        "0.0000000000000000001123456789012345")?
-    expect_result("addx61440", decimal.add(dec("1.123456789012345"), dec("0")),
-        "1.123456789012345")?
-    expect_result("addx61441", decimal.add(dec("1.123456789012345E-1"), dec("0")),
-        "0.1123456789012345")?
-    expect_result("addx61442", decimal.add(dec("1.123456789012345E-2"), dec("0")),
-        "0.01123456789012345")?
-    expect_result("addx61443", decimal.add(dec("1.123456789012345E-3"), dec("0")),
-        "0.001123456789012345")?
-    expect_result("addx61444", decimal.add(dec("1.123456789012345E-4"), dec("0")),
-        "0.0001123456789012345")?
-    expect_result("addx61445", decimal.add(dec("1.123456789012345E-5"), dec("0")),
-        "0.00001123456789012345")?
-    expect_result("addx61446", decimal.add(dec("1.123456789012345E-6"), dec("0")),
-        "0.000001123456789012345")?
-    expect_result("addx61447", decimal.add(dec("1.123456789012345E-7"), dec("0")),
-        "0.0000001123456789012345")?
-    expect_result("addx61448", decimal.add(dec("1.123456789012345E-8"), dec("0")),
-        "0.00000001123456789012345")?
-    expect_result("addx61449", decimal.add(dec("1.123456789012345E-9"), dec("0")),
-        "0.000000001123456789012345")?
-    expect_result("addx61450", decimal.add(dec("1.123456789012345E-10"), dec("0")),
-        "0.0000000001123456789012345")?
-    expect_result("addx61451", decimal.add(dec("1.123456789012345E-11"), dec("0")),
-        "0.00000000001123456789012345")?
-    expect_result("addx61452", decimal.add(dec("1.123456789012345E-12"), dec("0")),
-        "0.000000000001123456789012345")?
-    expect_result("addx61453", decimal.add(dec("1.123456789012345E-13"), dec("0")),
-        "0.0000000000001123456789012345")?
-    expect_result("addx61454", decimal.add(dec("1.123456789012345E-14"), dec("0")),
-        "0.00000000000001123456789012345")?
-    expect_result("addx61455", decimal.add(dec("1.123456789012345E-15"), dec("0")),
-        "0.000000000000001123456789012345")?
-    expect_result("addx61456", decimal.add(dec("1.123456789012345E-16"), dec("0")),
-        "0.0000000000000001123456789012345")?
-    expect_result("addx61457", decimal.add(dec("1.123456789012345E-17"), dec("0")),
-        "0.00000000000000001123456789012345")?
-    expect_result("addx61458", decimal.add(dec("1.123456789012345E-18"), dec("0")),
-        "0.000000000000000001123456789012345")?
-    expect_result("addx61459", decimal.add(dec("1.123456789012345E-19"), dec("0")),
-        "0.0000000000000000001123456789012345")?
-    expect_result("addx61460", decimal.add(dec("1.123456789012345"), dec("0E-0")),
-        "1.123456789012345")?
-    expect_result("addx61461", decimal.add(dec("1.123456789012345"), dec("0E-1")),
-        "1.123456789012345")?
-    expect_result("addx61462", decimal.add(dec("1.123456789012345"), dec("0E-2")),
-        "1.123456789012345")?
-    expect_result("addx61463", decimal.add(dec("1.123456789012345"), dec("0E-3")),
-        "1.123456789012345")?
-    expect_result("addx61464", decimal.add(dec("1.123456789012345"), dec("0E-4")),
-        "1.123456789012345")?
-    expect_result("addx61465", decimal.add(dec("1.123456789012345"), dec("0E-5")),
-        "1.123456789012345")?
-    expect_result("addx61466", decimal.add(dec("1.123456789012345"), dec("0E-6")),
-        "1.123456789012345")?
-    expect_result("addx61467", decimal.add(dec("1.123456789012345"), dec("0E-7")),
-        "1.123456789012345")?
-    expect_result("addx61468", decimal.add(dec("1.123456789012345"), dec("0E-8")),
-        "1.123456789012345")?
-    expect_result("addx61469", decimal.add(dec("1.123456789012345"), dec("0E-9")),
-        "1.123456789012345")?
-    expect_result("addx61470", decimal.add(dec("1.123456789012345"), dec("0E-10")),
-        "1.123456789012345")?
-    expect_result("addx61471", decimal.add(dec("1.123456789012345"), dec("0E-11")),
-        "1.123456789012345")?
-    expect_result("addx61472", decimal.add(dec("1.123456789012345"), dec("0E-12")),
-        "1.123456789012345")?
-    expect_result("addx61473", decimal.add(dec("1.123456789012345"), dec("0E-13")),
-        "1.123456789012345")?
-    expect_result("addx61474", decimal.add(dec("1.123456789012345"), dec("0E-14")),
-        "1.123456789012345")?
-    expect_result("addx61475", decimal.add(dec("1.123456789012345"), dec("0E-15")),
-        "1.123456789012345")?
-    expect_result("addx61476", decimal.add(dec("1.123456789012345"), dec("0E-16")),
-        "1.1234567890123450")?
-    expect_result("addx61477", decimal.add(dec("1.123456789012345"), dec("0E-17")),
-        "1.12345678901234500")?
-    expect_result("addx61478", decimal.add(dec("1.123456789012345"), dec("0E-18")),
-        "1.123456789012345000")?
-    expect_result("addx61479", decimal.add(dec("1.123456789012345"), dec("0E-19")),
-        "1.1234567890123450000")?
+    expect_result(
+        "addx61420",
+        decimal.add(dec("0"), dec("1.123456789012345")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61421",
+        decimal.add(dec("0"), dec("1.123456789012345E-1")),
+        "0.1123456789012345",
+    )?
+    expect_result(
+        "addx61422",
+        decimal.add(dec("0"), dec("1.123456789012345E-2")),
+        "0.01123456789012345",
+    )?
+    expect_result(
+        "addx61423",
+        decimal.add(dec("0"), dec("1.123456789012345E-3")),
+        "0.001123456789012345",
+    )?
+    expect_result(
+        "addx61424",
+        decimal.add(dec("0"), dec("1.123456789012345E-4")),
+        "0.0001123456789012345",
+    )?
+    expect_result(
+        "addx61425",
+        decimal.add(dec("0"), dec("1.123456789012345E-5")),
+        "0.00001123456789012345",
+    )?
+    expect_result(
+        "addx61426",
+        decimal.add(dec("0"), dec("1.123456789012345E-6")),
+        "0.000001123456789012345",
+    )?
+    expect_result(
+        "addx61427",
+        decimal.add(dec("0"), dec("1.123456789012345E-7")),
+        "0.0000001123456789012345",
+    )?
+    expect_result(
+        "addx61428",
+        decimal.add(dec("0"), dec("1.123456789012345E-8")),
+        "0.00000001123456789012345",
+    )?
+    expect_result(
+        "addx61429",
+        decimal.add(dec("0"), dec("1.123456789012345E-9")),
+        "0.000000001123456789012345",
+    )?
+    expect_result(
+        "addx61430",
+        decimal.add(dec("0"), dec("1.123456789012345E-10")),
+        "0.0000000001123456789012345",
+    )?
+    expect_result(
+        "addx61431",
+        decimal.add(dec("0"), dec("1.123456789012345E-11")),
+        "0.00000000001123456789012345",
+    )?
+    expect_result(
+        "addx61432",
+        decimal.add(dec("0"), dec("1.123456789012345E-12")),
+        "0.000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61433",
+        decimal.add(dec("0"), dec("1.123456789012345E-13")),
+        "0.0000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61434",
+        decimal.add(dec("0"), dec("1.123456789012345E-14")),
+        "0.00000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61435",
+        decimal.add(dec("0"), dec("1.123456789012345E-15")),
+        "0.000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61436",
+        decimal.add(dec("0"), dec("1.123456789012345E-16")),
+        "0.0000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61437",
+        decimal.add(dec("0"), dec("1.123456789012345E-17")),
+        "0.00000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61438",
+        decimal.add(dec("0"), dec("1.123456789012345E-18")),
+        "0.000000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61439",
+        decimal.add(dec("0"), dec("1.123456789012345E-19")),
+        "0.0000000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61440",
+        decimal.add(dec("1.123456789012345"), dec("0")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61441",
+        decimal.add(dec("1.123456789012345E-1"), dec("0")),
+        "0.1123456789012345",
+    )?
+    expect_result(
+        "addx61442",
+        decimal.add(dec("1.123456789012345E-2"), dec("0")),
+        "0.01123456789012345",
+    )?
+    expect_result(
+        "addx61443",
+        decimal.add(dec("1.123456789012345E-3"), dec("0")),
+        "0.001123456789012345",
+    )?
+    expect_result(
+        "addx61444",
+        decimal.add(dec("1.123456789012345E-4"), dec("0")),
+        "0.0001123456789012345",
+    )?
+    expect_result(
+        "addx61445",
+        decimal.add(dec("1.123456789012345E-5"), dec("0")),
+        "0.00001123456789012345",
+    )?
+    expect_result(
+        "addx61446",
+        decimal.add(dec("1.123456789012345E-6"), dec("0")),
+        "0.000001123456789012345",
+    )?
+    expect_result(
+        "addx61447",
+        decimal.add(dec("1.123456789012345E-7"), dec("0")),
+        "0.0000001123456789012345",
+    )?
+    expect_result(
+        "addx61448",
+        decimal.add(dec("1.123456789012345E-8"), dec("0")),
+        "0.00000001123456789012345",
+    )?
+    expect_result(
+        "addx61449",
+        decimal.add(dec("1.123456789012345E-9"), dec("0")),
+        "0.000000001123456789012345",
+    )?
+    expect_result(
+        "addx61450",
+        decimal.add(dec("1.123456789012345E-10"), dec("0")),
+        "0.0000000001123456789012345",
+    )?
+    expect_result(
+        "addx61451",
+        decimal.add(dec("1.123456789012345E-11"), dec("0")),
+        "0.00000000001123456789012345",
+    )?
+    expect_result(
+        "addx61452",
+        decimal.add(dec("1.123456789012345E-12"), dec("0")),
+        "0.000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61453",
+        decimal.add(dec("1.123456789012345E-13"), dec("0")),
+        "0.0000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61454",
+        decimal.add(dec("1.123456789012345E-14"), dec("0")),
+        "0.00000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61455",
+        decimal.add(dec("1.123456789012345E-15"), dec("0")),
+        "0.000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61456",
+        decimal.add(dec("1.123456789012345E-16"), dec("0")),
+        "0.0000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61457",
+        decimal.add(dec("1.123456789012345E-17"), dec("0")),
+        "0.00000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61458",
+        decimal.add(dec("1.123456789012345E-18"), dec("0")),
+        "0.000000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61459",
+        decimal.add(dec("1.123456789012345E-19"), dec("0")),
+        "0.0000000000000000001123456789012345",
+    )?
+    expect_result(
+        "addx61460",
+        decimal.add(dec("1.123456789012345"), dec("0E-0")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61461",
+        decimal.add(dec("1.123456789012345"), dec("0E-1")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61462",
+        decimal.add(dec("1.123456789012345"), dec("0E-2")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61463",
+        decimal.add(dec("1.123456789012345"), dec("0E-3")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61464",
+        decimal.add(dec("1.123456789012345"), dec("0E-4")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61465",
+        decimal.add(dec("1.123456789012345"), dec("0E-5")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61466",
+        decimal.add(dec("1.123456789012345"), dec("0E-6")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61467",
+        decimal.add(dec("1.123456789012345"), dec("0E-7")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61468",
+        decimal.add(dec("1.123456789012345"), dec("0E-8")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61469",
+        decimal.add(dec("1.123456789012345"), dec("0E-9")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61470",
+        decimal.add(dec("1.123456789012345"), dec("0E-10")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61471",
+        decimal.add(dec("1.123456789012345"), dec("0E-11")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61472",
+        decimal.add(dec("1.123456789012345"), dec("0E-12")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61473",
+        decimal.add(dec("1.123456789012345"), dec("0E-13")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61474",
+        decimal.add(dec("1.123456789012345"), dec("0E-14")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61475",
+        decimal.add(dec("1.123456789012345"), dec("0E-15")),
+        "1.123456789012345",
+    )?
+    expect_result(
+        "addx61476",
+        decimal.add(dec("1.123456789012345"), dec("0E-16")),
+        "1.1234567890123450",
+    )?
+    expect_result(
+        "addx61477",
+        decimal.add(dec("1.123456789012345"), dec("0E-17")),
+        "1.12345678901234500",
+    )?
+    expect_result(
+        "addx61478",
+        decimal.add(dec("1.123456789012345"), dec("0E-18")),
+        "1.123456789012345000",
+    )?
+    expect_result(
+        "addx61479",
+        decimal.add(dec("1.123456789012345"), dec("0E-19")),
+        "1.1234567890123450000",
+    )?
     expect_result("addx61500", decimal.add(dec("0"), dec("0E-19")), "0.0000000000000000000")?
     expect_result("addx61501", decimal.add(dec("-0"), dec("0E-19")), "0.0000000000000000000")?
     expect_result("addx61502", decimal.add(dec("0"), dec("-0E-19")), "0.0000000000000000000")?
@@ -1001,8 +1482,11 @@ pub fn dectest_add() -> Result[(), String] {
     expect_result("addx62035", decimal.add(dec("12345678"), dec("0.12345")), "12345678.12345")?
     expect_result("addx62036", decimal.add(dec("12345678"), dec("0.123456")), "12345678.123456")?
     expect_result("addx62037", decimal.add(dec("12345678"), dec("0.1234567")), "12345678.1234567")?
-    expect_result("addx62038", decimal.add(dec("12345678"), dec("0.12345678")),
-        "12345678.12345678")?
+    expect_result(
+        "addx62038",
+        decimal.add(dec("12345678"), dec("0.12345678")),
+        "12345678.12345678",
+    )?
     expect_result("addx62070", decimal.add(dec("12345678"), dec("1E-8")), "12345678.00000001")?
     Ok(())
 }
@@ -1108,10 +1592,16 @@ pub fn dectest_subtract() -> Result[(), String] {
     expect_result("subx144", decimal.sub(dec("-10.23456780"), dec("-10.23456786")), "0.00000006")?
     expect_result("subx145", decimal.sub(dec("-10.23456790"), dec("-10.23456786")), "-0.00000004")?
     expect_result("subx146", decimal.sub(dec("-10.23456791"), dec("-10.23456786")), "-0.00000005")?
-    expect_result("subx158", decimal.sub(dec("12345678900000"), dec("9999999999999")),
-        "2345678900001")?
-    expect_result("subx159", decimal.sub(dec("9999999999999"), dec("12345678900000")),
-        "-2345678900001")?
+    expect_result(
+        "subx158",
+        decimal.sub(dec("12345678900000"), dec("9999999999999")),
+        "2345678900001",
+    )?
+    expect_result(
+        "subx159",
+        decimal.sub(dec("9999999999999"), dec("12345678900000")),
+        "-2345678900001",
+    )?
     expect_result("subx160", decimal.sub(dec("0"), dec(".1")), "-0.1")?
     expect_result("subx161", decimal.sub(dec("00"), dec(".97983")), "-0.97983")?
     expect_result("subx162", decimal.sub(dec("0"), dec(".9")), "-0.9")?
@@ -1300,20 +1790,41 @@ pub fn dectest_subtract() -> Result[(), String] {
     expect_result("subx466", decimal.sub(dec("7E+12"), dec("-1.11")), "7000000000001.11")?
     expect_result("subx467", decimal.sub(dec("1.11"), dec("-7E+12")), "7000000000001.11")?
     expect_result("subx468", decimal.sub(dec("-1"), dec("-7E+12")), "6999999999999")?
-    expect_result("subx477", decimal.sub(dec("0.444444444444444"), dec("-0.555555555555556")),
-        "1.000000000000000")?
-    expect_result("subx478", decimal.sub(dec("0.444444444444444"), dec("-0.555555555555555")),
-        "0.999999999999999")?
-    expect_result("subx479", decimal.sub(dec("0.444444444444444"), dec("-0.555555555555554")),
-        "0.999999999999998")?
-    expect_result("subx480", decimal.sub(dec("0.444444444444444"), dec("-0.555555555555553")),
-        "0.999999999999997")?
-    expect_result("subx481", decimal.sub(dec("0.444444444444444"), dec("-0.555555555555552")),
-        "0.999999999999996")?
-    expect_result("subx482", decimal.sub(dec("0.444444444444444"), dec("-0.555555555555551")),
-        "0.999999999999995")?
-    expect_result("subx483", decimal.sub(dec("0.444444444444444"), dec("-0.555555555555550")),
-        "0.999999999999994")?
+    expect_result(
+        "subx477",
+        decimal.sub(dec("0.444444444444444"), dec("-0.555555555555556")),
+        "1.000000000000000",
+    )?
+    expect_result(
+        "subx478",
+        decimal.sub(dec("0.444444444444444"), dec("-0.555555555555555")),
+        "0.999999999999999",
+    )?
+    expect_result(
+        "subx479",
+        decimal.sub(dec("0.444444444444444"), dec("-0.555555555555554")),
+        "0.999999999999998",
+    )?
+    expect_result(
+        "subx480",
+        decimal.sub(dec("0.444444444444444"), dec("-0.555555555555553")),
+        "0.999999999999997",
+    )?
+    expect_result(
+        "subx481",
+        decimal.sub(dec("0.444444444444444"), dec("-0.555555555555552")),
+        "0.999999999999996",
+    )?
+    expect_result(
+        "subx482",
+        decimal.sub(dec("0.444444444444444"), dec("-0.555555555555551")),
+        "0.999999999999995",
+    )?
+    expect_result(
+        "subx483",
+        decimal.sub(dec("0.444444444444444"), dec("-0.555555555555550")),
+        "0.999999999999994",
+    )?
     expect_result("subx500", decimal.sub(dec("123456789"), dec("0")), "123456789")?
     expect_result("subx516", decimal.sub(dec("123456789"), dec("1")), "123456788")?
     expect_result("subx520", decimal.sub(dec("123456789"), dec("0")), "123456789")?
@@ -1394,12 +1905,18 @@ pub fn dectest_multiply() -> Result[(), String] {
     expect_result("mulx010", decimal.mul(dec("5.09"), dec("7.1")), "36.139")?
     expect_result("mulx011", decimal.mul(dec("2.5"), dec("4")), "10.0")?
     expect_result("mulx012", decimal.mul(dec("2.50"), dec("4")), "10.00")?
-    expect_result("mulx013", decimal.mul(dec("1.23456789"), dec("1.00000000")),
-        "1.2345678900000000")?
+    expect_result(
+        "mulx013",
+        decimal.mul(dec("1.23456789"), dec("1.00000000")),
+        "1.2345678900000000",
+    )?
     expect_result("mulx015", decimal.mul(dec("2.50"), dec("4")), "10.00")?
     expect_result("mulx016", decimal.mul(dec("2.50"), dec("4")), "10.00")?
-    expect_result("mulx160", decimal.mul(dec("999999999999"), dec("9765625")),
-        "9765624999990234375")?
+    expect_result(
+        "mulx160",
+        decimal.mul(dec("999999999999"), dec("9765625")),
+        "9765624999990234375",
+    )?
     expect_result("mulx021", decimal.mul(dec("0"), dec("0")), "0")?
     expect_result("mulx022", decimal.mul(dec("0"), dec("-0")), "0")?
     expect_result("mulx023", decimal.mul(dec("-0"), dec("0")), "0")?
@@ -1456,18 +1973,36 @@ pub fn dectest_multiply() -> Result[(), String] {
     expect_result("mulx115", decimal.mul(dec("9"), dec("900000000000000")), "8100000000000000")?
     expect_result("mulx116", decimal.mul(dec("9"), dec("9000000000000000")), "81000000000000000")?
     expect_result("mulx117", decimal.mul(dec("9"), dec("90000000000000000")), "810000000000000000")?
-    expect_result("mulx118", decimal.mul(dec("9"), dec("900000000000000000")),
-        "8100000000000000000")?
-    expect_result("mulx119", decimal.mul(dec("9"), dec("9000000000000000000")),
-        "81000000000000000000")?
-    expect_result("mulx120", decimal.mul(dec("9"), dec("90000000000000000000")),
-        "810000000000000000000")?
-    expect_result("mulx121", decimal.mul(dec("9"), dec("900000000000000000000")),
-        "8100000000000000000000")?
-    expect_result("mulx122", decimal.mul(dec("9"), dec("9000000000000000000000")),
-        "81000000000000000000000")?
-    expect_result("mulx123", decimal.mul(dec("9"), dec("90000000000000000000000")),
-        "810000000000000000000000")?
+    expect_result(
+        "mulx118",
+        decimal.mul(dec("9"), dec("900000000000000000")),
+        "8100000000000000000",
+    )?
+    expect_result(
+        "mulx119",
+        decimal.mul(dec("9"), dec("9000000000000000000")),
+        "81000000000000000000",
+    )?
+    expect_result(
+        "mulx120",
+        decimal.mul(dec("9"), dec("90000000000000000000")),
+        "810000000000000000000",
+    )?
+    expect_result(
+        "mulx121",
+        decimal.mul(dec("9"), dec("900000000000000000000")),
+        "8100000000000000000000",
+    )?
+    expect_result(
+        "mulx122",
+        decimal.mul(dec("9"), dec("9000000000000000000000")),
+        "81000000000000000000000",
+    )?
+    expect_result(
+        "mulx123",
+        decimal.mul(dec("9"), dec("90000000000000000000000")),
+        "810000000000000000000000",
+    )?
     expect_result("mulx131", decimal.mul(dec("3"), dec("3")), "9")?
     expect_result("mulx132", decimal.mul(dec("3"), dec("30")), "90")?
     expect_result("mulx133", decimal.mul(dec("3"), dec("300")), "900")?
@@ -1485,18 +2020,36 @@ pub fn dectest_multiply() -> Result[(), String] {
     expect_result("mulx145", decimal.mul(dec("3"), dec("300000000000000")), "900000000000000")?
     expect_result("mulx146", decimal.mul(dec("3"), dec("3000000000000000")), "9000000000000000")?
     expect_result("mulx147", decimal.mul(dec("3"), dec("30000000000000000")), "90000000000000000")?
-    expect_result("mulx148", decimal.mul(dec("3"), dec("300000000000000000")),
-        "900000000000000000")?
-    expect_result("mulx149", decimal.mul(dec("3"), dec("3000000000000000000")),
-        "9000000000000000000")?
-    expect_result("mulx150", decimal.mul(dec("3"), dec("30000000000000000000")),
-        "90000000000000000000")?
-    expect_result("mulx151", decimal.mul(dec("3"), dec("300000000000000000000")),
-        "900000000000000000000")?
-    expect_result("mulx152", decimal.mul(dec("3"), dec("3000000000000000000000")),
-        "9000000000000000000000")?
-    expect_result("mulx153", decimal.mul(dec("3"), dec("30000000000000000000000")),
-        "90000000000000000000000")?
+    expect_result(
+        "mulx148",
+        decimal.mul(dec("3"), dec("300000000000000000")),
+        "900000000000000000",
+    )?
+    expect_result(
+        "mulx149",
+        decimal.mul(dec("3"), dec("3000000000000000000")),
+        "9000000000000000000",
+    )?
+    expect_result(
+        "mulx150",
+        decimal.mul(dec("3"), dec("30000000000000000000")),
+        "90000000000000000000",
+    )?
+    expect_result(
+        "mulx151",
+        decimal.mul(dec("3"), dec("300000000000000000000")),
+        "900000000000000000000",
+    )?
+    expect_result(
+        "mulx152",
+        decimal.mul(dec("3"), dec("3000000000000000000000")),
+        "9000000000000000000000",
+    )?
+    expect_result(
+        "mulx153",
+        decimal.mul(dec("3"), dec("30000000000000000000000")),
+        "90000000000000000000000",
+    )?
     expect_result("mulx301", decimal.mul(dec("9"), dec("9")), "81")?
     expect_result("mulx302", decimal.mul(dec("9"), dec("90")), "810")?
     expect_result("mulx303", decimal.mul(dec("9"), dec("900")), "8100")?
@@ -1514,18 +2067,36 @@ pub fn dectest_multiply() -> Result[(), String] {
     expect_result("mulx315", decimal.mul(dec("9"), dec("900000000000000")), "8100000000000000")?
     expect_result("mulx316", decimal.mul(dec("9"), dec("9000000000000000")), "81000000000000000")?
     expect_result("mulx317", decimal.mul(dec("9"), dec("90000000000000000")), "810000000000000000")?
-    expect_result("mulx318", decimal.mul(dec("9"), dec("900000000000000000")),
-        "8100000000000000000")?
-    expect_result("mulx319", decimal.mul(dec("9"), dec("9000000000000000000")),
-        "81000000000000000000")?
-    expect_result("mulx320", decimal.mul(dec("9"), dec("90000000000000000000")),
-        "810000000000000000000")?
-    expect_result("mulx321", decimal.mul(dec("9"), dec("900000000000000000000")),
-        "8100000000000000000000")?
-    expect_result("mulx322", decimal.mul(dec("9"), dec("9000000000000000000000")),
-        "81000000000000000000000")?
-    expect_result("mulx323", decimal.mul(dec("9"), dec("90000000000000000000000")),
-        "810000000000000000000000")?
+    expect_result(
+        "mulx318",
+        decimal.mul(dec("9"), dec("900000000000000000")),
+        "8100000000000000000",
+    )?
+    expect_result(
+        "mulx319",
+        decimal.mul(dec("9"), dec("9000000000000000000")),
+        "81000000000000000000",
+    )?
+    expect_result(
+        "mulx320",
+        decimal.mul(dec("9"), dec("90000000000000000000")),
+        "810000000000000000000",
+    )?
+    expect_result(
+        "mulx321",
+        decimal.mul(dec("9"), dec("900000000000000000000")),
+        "8100000000000000000000",
+    )?
+    expect_result(
+        "mulx322",
+        decimal.mul(dec("9"), dec("9000000000000000000000")),
+        "81000000000000000000000",
+    )?
+    expect_result(
+        "mulx323",
+        decimal.mul(dec("9"), dec("90000000000000000000000")),
+        "810000000000000000000000",
+    )?
     expect_result("mulx541", decimal.mul(dec("0"), dec("-1")), "0")?
     expect_result("mulx542", decimal.mul(dec("-0"), dec("-1")), "0")?
     expect_result("mulx543", decimal.mul(dec("0"), dec("1")), "0")?
@@ -1558,8 +2129,11 @@ pub fn dectest_multiply() -> Result[(), String] {
     expect_result("mulx576", decimal.mul(dec("-1.0"), dec("-0.0")), "0.00")?
     expect_result("mulx577", decimal.mul(dec("1.0"), dec("0.0")), "0.00")?
     expect_result("mulx578", decimal.mul(dec("1.0"), dec("-0.0")), "0.00")?
-    expect_result("mulx907", decimal.mul(dec("1"), dec("0.09999999999999999")),
-        "0.09999999999999999")?
+    expect_result(
+        "mulx907",
+        decimal.mul(dec("1"), dec("0.09999999999999999")),
+        "0.09999999999999999",
+    )?
     expect_result("mulx1001", decimal.mul(dec("130E-2"), dec("120E-2")), "1.5600")?
     expect_result("mulx1002", decimal.mul(dec("130E-2"), dec("12E-1")), "1.560")?
     expect_result("mulx1003", decimal.mul(dec("130E-2"), dec("1E0")), "1.30")?
@@ -1740,14 +2314,26 @@ pub fn dectest_divide() -> Result[(), String] {
     expect_result("divx474", decimal.div(dec("30e-1"), dec("2000e-3"), 1, HalfEven), "1.5")?
     expect_result("divx475", decimal.div(dec("300e-2"), dec("2000e-3"), 1, HalfEven), "1.5")?
     expect_result("divx476", decimal.div(dec("3000e-3"), dec("2000e-3"), 1, HalfEven), "1.5")?
-    expect_result("divx480", decimal.div(dec("1"), dec("1.0E+33"), 33, HalfEven),
-        "0.000000000000000000000000000000001")?
-    expect_result("divx481", decimal.div(dec("1"), dec("10E+33"), 34, HalfEven),
-        "0.0000000000000000000000000000000001")?
-    expect_result("divx482", decimal.div(dec("1"), dec("1.0E-33"), 0, HalfEven),
-        "1000000000000000000000000000000000")?
-    expect_result("divx483", decimal.div(dec("1"), dec("10E-33"), 0, HalfEven),
-        "100000000000000000000000000000000")?
+    expect_result(
+        "divx480",
+        decimal.div(dec("1"), dec("1.0E+33"), 33, HalfEven),
+        "0.000000000000000000000000000000001",
+    )?
+    expect_result(
+        "divx481",
+        decimal.div(dec("1"), dec("10E+33"), 34, HalfEven),
+        "0.0000000000000000000000000000000001",
+    )?
+    expect_result(
+        "divx482",
+        decimal.div(dec("1"), dec("1.0E-33"), 0, HalfEven),
+        "1000000000000000000000000000000000",
+    )?
+    expect_result(
+        "divx483",
+        decimal.div(dec("1"), dec("10E-33"), 0, HalfEven),
+        "100000000000000000000000000000000",
+    )?
     expect_result("divx484", decimal.div(dec("0e5"), dec("1e3"), 0, HalfEven), "0")?
     expect_result("divx485", decimal.div(dec("0e5"), dec("2e3"), 0, HalfEven), "0")?
     expect_result("divx486", decimal.div(dec("0e5"), dec("10e2"), 0, HalfEven), "0")?
@@ -2062,14 +2648,26 @@ pub fn dectest_quantize() -> Result[(), String] {
     expect_result("quax443", decimal.rescale(dec("0.000999"), 2, HalfUp), "0.00")?
     expect_result("quax444", decimal.rescale(dec("0.000999"), 1, HalfUp), "0.0")?
     expect_result("quax445", decimal.rescale(dec("0.000999"), 0, HalfUp), "0")?
-    expect_result("quax450", decimal.rescale(dec("9.999E-15"), 22, HalfUp),
-        "0.0000000000000099990000")?
-    expect_result("quax451", decimal.rescale(dec("9.999E-15"), 21, HalfUp),
-        "0.000000000000009999000")?
-    expect_result("quax452", decimal.rescale(dec("9.999E-15"), 20, HalfUp),
-        "0.00000000000000999900")?
-    expect_result("quax453", decimal.rescale(dec("9.999E-15"), 19, HalfUp),
-        "0.0000000000000099990")?
+    expect_result(
+        "quax450",
+        decimal.rescale(dec("9.999E-15"), 22, HalfUp),
+        "0.0000000000000099990000",
+    )?
+    expect_result(
+        "quax451",
+        decimal.rescale(dec("9.999E-15"), 21, HalfUp),
+        "0.000000000000009999000",
+    )?
+    expect_result(
+        "quax452",
+        decimal.rescale(dec("9.999E-15"), 20, HalfUp),
+        "0.00000000000000999900",
+    )?
+    expect_result(
+        "quax453",
+        decimal.rescale(dec("9.999E-15"), 19, HalfUp),
+        "0.0000000000000099990",
+    )?
     expect_result("quax454", decimal.rescale(dec("9.999E-15"), 18, HalfUp), "0.000000000000009999")?
     expect_result("quax455", decimal.rescale(dec("9.999E-15"), 17, HalfUp), "0.00000000000001000")?
     expect_result("quax456", decimal.rescale(dec("9.999E-15"), 16, HalfUp), "0.0000000000000100")?
@@ -2089,12 +2687,21 @@ pub fn dectest_quantize() -> Result[(), String] {
     expect_result("quax470", decimal.rescale(dec("9.999E-15"), 2, HalfUp), "0.00")?
     expect_result("quax471", decimal.rescale(dec("9.999E-15"), 1, HalfUp), "0.0")?
     expect_result("quax472", decimal.rescale(dec("9.999E-15"), 0, HalfUp), "0")?
-    expect_result("quax901", decimal.rescale(dec("9.999E-15"), 21, HalfUp),
-        "0.000000000000009999000")?
-    expect_result("quax902", decimal.rescale(dec("9.999E-15"), 20, HalfUp),
-        "0.00000000000000999900")?
-    expect_result("quax903", decimal.rescale(dec("9.999E-15"), 19, HalfUp),
-        "0.0000000000000099990")?
+    expect_result(
+        "quax901",
+        decimal.rescale(dec("9.999E-15"), 21, HalfUp),
+        "0.000000000000009999000",
+    )?
+    expect_result(
+        "quax902",
+        decimal.rescale(dec("9.999E-15"), 20, HalfUp),
+        "0.00000000000000999900",
+    )?
+    expect_result(
+        "quax903",
+        decimal.rescale(dec("9.999E-15"), 19, HalfUp),
+        "0.0000000000000099990",
+    )?
     expect_result("quax904", decimal.rescale(dec("9.999E-15"), 18, HalfUp), "0.000000000000009999")?
     expect_result("quax905", decimal.rescale(dec("9.999E-15"), 17, HalfUp), "0.00000000000001000")?
     expect_result("quax906", decimal.rescale(dec("9.999E-15"), 16, HalfUp), "0.0000000000000100")?
@@ -2114,10 +2721,16 @@ pub fn dectest_quantize() -> Result[(), String] {
     expect_result("quax920", decimal.rescale(dec("9.999E-15"), 2, HalfUp), "0.00")?
     expect_result("quax921", decimal.rescale(dec("9.999E-15"), 1, HalfUp), "0.0")?
     expect_result("quax922", decimal.rescale(dec("9.999E-15"), 0, HalfUp), "0")?
-    expect_result("quax932", decimal.rescale(dec("9.999E-15"), 20, HalfUp),
-        "0.00000000000000999900")?
-    expect_result("quax933", decimal.rescale(dec("9.999E-15"), 19, HalfUp),
-        "0.0000000000000099990")?
+    expect_result(
+        "quax932",
+        decimal.rescale(dec("9.999E-15"), 20, HalfUp),
+        "0.00000000000000999900",
+    )?
+    expect_result(
+        "quax933",
+        decimal.rescale(dec("9.999E-15"), 19, HalfUp),
+        "0.0000000000000099990",
+    )?
     expect_result("quax934", decimal.rescale(dec("9.999E-15"), 18, HalfUp), "0.000000000000009999")?
     expect_result("quax935", decimal.rescale(dec("9.999E-15"), 17, HalfUp), "0.00000000000001000")?
     expect_result("quax936", decimal.rescale(dec("9.999E-15"), 16, HalfUp), "0.0000000000000100")?
@@ -2671,36 +3284,96 @@ pub fn dectest_compare() -> Result[(), String] {
     expect_compare("comx754", "1.00001", "1", 1)?
     expect_compare("comx755", "1.000001", "1", 1)?
     expect_compare("comx756", "1.0000001", "1", 1)?
-    expect_compare("comx760", "-36852134.84194296250843579428931",
-        "-5830629.8347085025808756560357940", -1)?
-    expect_compare("comx761", "-36852134.84194296250843579428931",
-        "-36852134.84194296250843579428931", 0)?
-    expect_compare("comx762", "-36852134.94194296250843579428931",
-        "-36852134.84194296250843579428931", -1)?
-    expect_compare("comx763", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx764", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx765", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx766", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx767", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx768", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx769", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx770", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx771", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx772", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx773", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
-    expect_compare("comx774", "-36852134.84194296250843579428931",
-        "-36852134.94194296250843579428931", 1)?
+    expect_compare(
+        "comx760",
+        "-36852134.84194296250843579428931",
+        "-5830629.8347085025808756560357940",
+        -1,
+    )?
+    expect_compare(
+        "comx761",
+        "-36852134.84194296250843579428931",
+        "-36852134.84194296250843579428931",
+        0,
+    )?
+    expect_compare(
+        "comx762",
+        "-36852134.94194296250843579428931",
+        "-36852134.84194296250843579428931",
+        -1,
+    )?
+    expect_compare(
+        "comx763",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx764",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx765",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx766",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx767",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx768",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx769",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx770",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx771",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx772",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx773",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
+    expect_compare(
+        "comx774",
+        "-36852134.84194296250843579428931",
+        "-36852134.94194296250843579428931",
+        1,
+    )?
     expect_compare("comx918", "0", "0E+384", 0)?
     expect_compare("comx919", "0", "-0E+384", 0)?
     expect_compare("comx920", "-0", "0E+384", 0)?

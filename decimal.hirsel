@@ -1,3 +1,9 @@
+//! Exact fixed-point decimal arithmetic over a signed 128-bit coefficient.
+//!
+//! Parses and formats canonical decimal text (`parse`, `print`), performs exact
+//! `add`, `sub`, and `mul`, and provides explicit-scale `div` and `rescale` with
+//! selectable `Rounding` modes and typed overflow/division-by-zero errors.
+
 // Exact fixed-point decimal over a signed 128-bit coefficient. The coefficient is
 // stored as a sign and two unsigned 64-bit magnitude limbs; arithmetic uses exact
 // decimal digit intermediates and never passes through a binary float.
@@ -148,8 +154,13 @@ fn finish(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal,
     }
     let text_bytes = canonical_bytes(normalized_negative, digits, out_scale)
     let text = result.unwrap(string.from_utf8(take text_bytes))
-    Ok(Decimal(negative: normalized_negative, hi: w.hi, lo: w.lo, scale: out_scale,
-        text: take text))
+    Ok(Decimal(
+        negative: normalized_negative,
+        hi: w.hi,
+        lo: w.lo,
+        scale: out_scale,
+        text: take text,
+    ))
 }
 
 fn finish_parse(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal, ParseError] {
@@ -496,8 +507,13 @@ fn increment_mag(digits: Bytes) -> Bytes {
     add_mag(digits, one)
 }
 
-fn rounding_increment(quotient: Bytes, remainder: Bytes, denominator: Bytes, negative: bool,
-    mode: Rounding) -> bool {
+fn rounding_increment(
+    quotient: Bytes,
+    remainder: Bytes,
+    denominator: Bytes,
+    negative: bool,
+    mode: Rounding,
+) -> bool {
     if list.len(remainder) == 0 {
         return false
     }
@@ -519,8 +535,13 @@ fn rounding_increment(quotient: Bytes, remainder: Bytes, denominator: Bytes, neg
     }
 }
 
-fn divide_digits(numerator: Bytes, denominator: Bytes, negative: bool, out_scale: u32,
-    mode: Rounding) -> Result[Decimal, DecimalError] {
+fn divide_digits(
+    numerator: Bytes,
+    denominator: Bytes,
+    negative: bool,
+    out_scale: u32,
+    mode: Rounding,
+) -> Result[Decimal, DecimalError] {
     let (take quotient, take remainder) = div_mod_mag(numerator, denominator)
     let rounded_quotient = if rounding_increment(quotient, remainder, denominator, negative, mode) {
         increment_mag(quotient)
@@ -532,8 +553,12 @@ fn divide_digits(numerator: Bytes, denominator: Bytes, negative: bool, out_scale
 
 /// Divides at an explicit target scale and rounding mode. Division by zero is
 /// DivisionByZero; a coefficient outside the signed 128-bit boundary is Overflow.
-pub fn div(a: Decimal, b: Decimal, target_scale: u32, mode: Rounding) -> Result[Decimal,
-    DecimalError] {
+pub fn div(
+    a: Decimal,
+    b: Decimal,
+    target_scale: u32,
+    mode: Rounding,
+) -> Result[Decimal, DecimalError] {
     if target_scale > MAX_SCALE {
         return Error(Overflow)
     }
@@ -545,8 +570,9 @@ pub fn div(a: Decimal, b: Decimal, target_scale: u32, mode: Rounding) -> Result[
         return finish(false, list.new(), target_scale)
     }
     let denominator0 = coefficient_digits(b)
-    let exponent: i64 = (int.widen(target_scale) : i64) + (int.widen(b.scale) : i64) - (int.widen(
-        a.scale) : i64)
+    let exponent: i64 = (int.widen(target_scale) : i64)
+        + (int.widen(b.scale) : i64) -
+        (int.widen(a.scale) : i64)
     let mut numerator = numerator0
     let mut denominator = denominator0
     if exponent >= 0 {

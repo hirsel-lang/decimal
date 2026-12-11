@@ -48,8 +48,8 @@ pub fn comparison_ignores_scale_but_representation_does_not() -> Result[(), Stri
     if decimal.same_representation(a, b) {
         return Error("same-representation ignored coefficient or scale")
     }
-    if decimal.compare(parsed("-2"), parsed("1")) != Less || decimal.compare(parsed("2"),
-        parsed("1")) != Greater {
+    if decimal.compare(parsed("-2"), parsed("1")) != Less
+        || decimal.compare(parsed("2"), parsed("1")) != Greater {
         return Error("signed numeric ordering differed")
     }
     Ok(())
@@ -98,14 +98,18 @@ pub fn every_rounding_mode_decides_ties_and_near_ties() -> Result[(), String] {
 pub fn overflow_is_typed_at_the_exact_signed_boundary() -> Result[(), String] {
     let max = parsed("170141183460469231731687303715884105727")
     let min = parsed("-170141183460469231731687303715884105728")
-    expect_text(result.unwrap(decimal.add(max, parsed("0"))),
-        "170141183460469231731687303715884105727")?
+    expect_text(
+        result.unwrap(decimal.add(max, parsed("0"))),
+        "170141183460469231731687303715884105727",
+    )?
     match decimal.add(max, parsed("1")) {
         Error(Overflow) => (),
         _ => return Error("positive boundary plus one did not overflow"),
     }
-    expect_text(result.unwrap(decimal.sub(min, parsed("0"))),
-        "-170141183460469231731687303715884105728")?
+    expect_text(
+        result.unwrap(decimal.sub(min, parsed("0"))),
+        "-170141183460469231731687303715884105728",
+    )?
     match decimal.sub(min, parsed("1")) {
         Error(Overflow) => (),
         _ => return Error("negative boundary minus one did not overflow"),
