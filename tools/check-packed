@@ -67,4 +67,5 @@ hirsel lock "$scratch"
 hirsel run "$scratch" --frozen --set build.root_limit=268435456
 hirsel audit "$scratch" --frozen --json > "$scratch/audit.json"
 cat "$scratch/audit.json"
-python3 "$root/tools/check-audit.py" "$scratch/audit.json"
+hirsel test "$root/tools/audit" --locked
+hirsel run "$root/tools/audit" --locked < "$scratch/audit.json"
