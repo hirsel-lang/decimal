@@ -4,13 +4,70 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 
-packed=$(hirsel pack "$root" --frozen --output "$scratch/decimal.hpkg")
-read -r _ _ digest <<< "$packed"
-if [[ ! $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
-    printf '%s\n' "$packed" >&2
+pack() {
+    local packed digest
+    packed=$(hirsel pack "$1" --frozen --output "$2")
+    read -r _ _ digest <<< "$packed"
+    if [[ ! $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
+        printf '%s\n' "$packed" >&2
+        return 1
+    fi
+    printf '%s\n' "$digest"
+}
+
+materialize() {
+    mkdir -p "$1"
+    git -C "$root" ls-files -z --cached --others --exclude-standard |
+        while IFS= read -r -d '' path; do
+            [[ -e $root/$path ]] && printf '%s\0' "$path"
+        done |
+        tar -C "$root" --null -T - -cf - | tar -C "$1" -xf -
+}
+
+digest=$(pack "$root" "$scratch/decimal.hpkg")
+
+materialize "$scratch/clean"
+materialize "$scratch/perturbed"
+clean=$(pack "$scratch/clean" "$scratch/clean.hpkg")
+
+printf 'pub fn stray() -> u64 { 1u64 }\n' > "$scratch/perturbed/stray.hirsel"
+mkdir "$scratch/perturbed/unlisted"
+printf 'unlisted\n' > "$scratch/perturbed/unlisted/notes.txt"
+chmod 600 "$scratch/perturbed/decimal.hirsel"
+chmod 755 "$scratch/perturbed/hirsel.hcfg"
+find "$scratch/perturbed" -exec touch -h -d @0 {} +
+perturbed=$(pack "$scratch/perturbed" "$scratch/perturbed.hpkg")
+
+if [[ $digest != "$clean" || $clean != "$perturbed" ]]; then
+    printf 'packed roots differ: worktree %s, clean %s, perturbed %s\n' \
+        "$digest" "$clean" "$perturbed" >&2
+    git -C "$root" status --porcelain --untracked-files=all >&2
     exit 1
 fi
-printf '%s\n' "$packed"
+
+cp -a "$scratch/clean" "$scratch/edited"
+python3 -I - "$scratch/edited/decimal.hirsel" <<'PY'
+import sys
+
+path = sys.argv[1]
+data = bytearray(open(path, "rb").read())
+start = data.index(b"//")
+end = data.index(b"\n", start)
+at = next(i for i in range(start + 2, end) if chr(data[i]).isalpha())
+data[at] ^= 0x20
+open(path, "wb").write(data)
+PY
+if [[ $(cmp -l "$scratch/clean/decimal.hirsel" "$scratch/edited/decimal.hirsel" | wc -l) -ne 1 ]]; then
+    echo 'the listed source edit is not one byte' >&2
+    exit 1
+fi
+edited=$(pack "$scratch/edited" "$scratch/edited.hpkg")
+if [[ $edited == "$clean" ]]; then
+    printf 'a one-byte edit to a listed source kept the root %s\n' "$clean" >&2
+    exit 1
+fi
+
+printf 'hirsel.ai/decimal@1 root %s\n' "$digest"
 sed "s/@DECIMAL_ROOT@/$digest/" "$root/examples/consumer/hirsel.hcfg.in" > "$scratch/hirsel.hcfg"
 cp "$root/examples/consumer/main.hirsel" "$scratch/"
 hirsel lock "$scratch"

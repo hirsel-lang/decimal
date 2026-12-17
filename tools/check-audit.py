@@ -2,9 +2,12 @@ import json
 import sys
 
 with open(sys.argv[1], encoding="utf-8") as source:
-    card = json.load(source)
+    envelope = json.load(source)
 
-packages = card["packages"]
+if envelope.get("v") != 2 or envelope.get("command") != "audit" or envelope.get("exit_class") != "ok":
+    summary = {key: envelope.get(key) for key in ("v", "command", "exit_class", "error")}
+    raise SystemExit(f"expected a successful v2 audit envelope: {summary}")
+packages = envelope["result"]["packages"]
 if len(packages) != 1 or packages[0]["id"] != "hirsel.ai/decimal@1":
     raise SystemExit("expected one packed decimal binding")
 package = packages[0]["card"]
