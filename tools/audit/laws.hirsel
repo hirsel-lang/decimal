@@ -208,6 +208,18 @@ pub fn a_malformed_receipt_is_refused() -> Result[(), String] {
         "/command",
     )?
     refused("a failed audit", swap(good, "\"exit\":0", "\"exit\":2"), "/exit")?
+    refused(
+        "exit 0 with an invalid class",
+        swap(good, "\"exit_class\":\"ok\"", "\"exit_class\":\"invalid\""),
+        "/exit_class",
+    )?
+    refused("no exit class", swap(good, ",\"exit_class\":\"ok\"", ""), "/exit_class")?
+    refused(
+        "an ok audit carrying an error",
+        swap(good, "\"error\":null", "\"error\":{\"code\":\"invalid_input\"}"),
+        "/error",
+    )?
+    refused("no error field", swap(good, ",\"error\":null", ""), "/error")?
     refused("packages at the top", swap(good, "\"result\":{", "\"results\":{"), "/result")?
     refused("no packages", swap(good, "\"packages\":[", "\"package\":["), "/result/packages")?
     refused("a duplicate key", swap(good, "\"v\":2", "\"v\":2,\"v\":2"), "")?

@@ -13,15 +13,21 @@ pack() {
     fi
 }
 
+inputs=(hirsel.hcfg hirsel.lock decimal.hirsel laws/decimal_laws.hirsel fixtures/dectest/cases.hirsel)
+for path in "${inputs[@]}"; do
+    if [[ -L $root/$path || ! -f $root/$path ]]; then
+        printf '%s: a package input must be a regular file, not a link\n' "$path" >&2
+        exit 1
+    fi
+done
+
 materialize() {
-    mkdir -p "$1"
-    git -C "$root" ls-files -z --cached --others --exclude-standard |
-        while IFS= read -r -d '' path; do
-            if [[ -e $root/$path || -L $root/$path ]]; then
-                printf '%s\0' "$path"
-            fi
-        done |
-        tar -C "$root" --null -T - -cf - | tar -C "$1" -xf -
+    local path
+    mkdir "$1"
+    for path in "${inputs[@]}"; do
+        mkdir -p "$1/$(dirname -- "$path")"
+        cp -- "$root/$path" "$1/$path"
+    done
 }
 
 pack "$root" "$scratch/decimal.hpkg"
@@ -45,7 +51,6 @@ perturbed=$digest
 if [[ $worktree != "$clean" || $clean != "$perturbed" ]]; then
     printf 'packed roots differ: worktree %s, clean %s, perturbed %s\n' \
         "$worktree" "$clean" "$perturbed" >&2
-    git -C "$root" status --porcelain --untracked-files=all >&2
     exit 1
 fi
 

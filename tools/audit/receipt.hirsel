@@ -196,6 +196,15 @@ pub fn read(input: String) -> Result[Receipt, Refusal] {
         if u64_field(doc, "", "exit")? != 0 {
             return refuse("/exit", "the audit did not succeed")
         }
+        if text_field(doc, "", "exit_class")? != "ok" {
+            return refuse("/exit_class", "the audit did not succeed")
+        }
+        let Some(error) = field(doc, "error") else {
+            return missing("", "error")
+        }
+        let Null = error else {
+            return refuse("/error", "the audit reported an error")
+        }
         let Some(result) = field(doc, "result") else {
             return missing("", "result")
         }
