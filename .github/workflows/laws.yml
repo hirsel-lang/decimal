@@ -19,7 +19,7 @@ jobs:
       paths: |-
         .
         tools/audit
-      floors: '{".": 19, "tools/audit": 4}'
+      floors: '{".": 22, "tools/audit": 4}'
       required: |-
         hirsel.ai/decimal@1/dectest/dectest_add
         hirsel.ai/decimal@1/dectest/dectest_subtract
@@ -34,6 +34,9 @@ jobs:
         hirsel.ai/decimal@1/dectest/dectest_parse_refused_quantize
         hirsel.ai/decimal@1/dectest/dectest_parse_refused_compare
         hirsel.ai/decimal@1/dectest/dectest_op_refused
+        hirsel.ai/decimal@1/decimal_algebra/scale_38_is_the_last_one_in_parse_mul_rescale_and_div
+        hirsel.ai/decimal@1/decimal_algebra/exact_arithmetic_is_a_ring_ordered_by_compare
+        hirsel.ai/decimal@1/decimal_algebra/rescale_up_then_down_is_the_identity
 
   consumer:
     name: packed consumer

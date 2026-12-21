@@ -10,6 +10,7 @@ pkg_v1.Package(
     tests: Some(Tests(
         sources: [
             ("laws/decimal_laws.hirsel", "decimal_laws"),
+            ("laws/algebra.hirsel", "decimal_algebra"),
             ("fixtures/dectest/cases.hirsel", "dectest"),
             ("fixtures/dectest/refusals.hirsel", "dectest"),
         ],

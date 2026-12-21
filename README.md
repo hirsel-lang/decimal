@@ -51,7 +51,11 @@ let unit = result.unwrap(decimal.div(
 
 The laws cover parse/print scale preservation, exact arithmetic, every rounding
 mode, numeric versus representation equality, the signed 128-bit boundary,
-division-by-zero, overflow, and canonical codec bytes. The differential corpus
+division-by-zero, overflow, and canonical codec bytes. `laws/algebra.hirsel` pins
+scale 38 as the last in range in `parse`, `mul`, `rescale` and `div`, with 1e-39 and a
+39-scale product of small coefficients refused. It also checks, with `std.prop`, that
+exact arithmetic is a commutative ring ordered by `compare`, that `a × b / b` is `a` in
+every rounding mode, and that rescaling up and back down is the identity. The differential corpus
 in `fixtures/dectest` transcribes all 5,343 rows of the six arithmetic files of the
 IBM/Speleotrove General Decimal Arithmetic Testcases 2.62: 2,435 checked exactly,
 1,747 refused with the error this package's contract names, and 1,161 skipped with

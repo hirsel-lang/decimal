@@ -1,0 +1,277 @@
+// The scale boundary and the algebra of exact arithmetic. The oracles are the README contract
+// (maximum scale 38; `mul` uses the sum of the scales; out of range is typed) and the ring laws
+// that exact decimal arithmetic satisfies for every value it does not refuse.
+
+fn exact(take text: String) -> Result[decimal.Decimal, String] {
+    match decimal.parse(take text) {
+        Ok(d) => Ok(d),
+        Error(_) => Error("a boundary literal did not parse"),
+    }
+}
+
+// "0." followed by `zeros` zeroes and a 1: the value 10^-(zeros + 1) at scale zeros + 1.
+fn tiny(zeros: u64) -> String {
+    let mut s = string.from("0.")
+    let mut i: u64 = 0
+    while i < zeros {
+        string.push(mut s, "0")
+        i += 1
+    }
+    string.push(mut s, "1")
+    s
+}
+
+fn overflows(r: Result[decimal.Decimal, decimal.DecimalError], what: String) -> Result[(), String] {
+    match r {
+        Error(Overflow) => Ok(()),
+        _ => {
+            let mut e = string.from(what)
+            string.push(mut e, " was not Overflow")
+            Error(e)
+        },
+    }
+}
+
+fn out_of_range(take text: String) -> Result[(), String] {
+    let shown = string.from(text)
+    match decimal.parse(take text) {
+        Error(ParseOutOfRange) => Ok(()),
+        _ => {
+            let mut e = string.from(shown)
+            string.push(mut e, " was not ParseOutOfRange")
+            Error(e)
+        },
+    }
+}
+
+// Scale 38 is in range and 39 is not, however small the coefficient. A `mul` whose product
+// coefficient fits but whose scale sum is 39 is refused; the coefficient bound alone would let
+// it through.
+@test
+pub fn scale_38_is_the_last_one_in_parse_mul_rescale_and_div() -> Result[(), String] {
+    let s19 = exact(tiny(18))?
+    let s20 = exact(tiny(19))?
+    let s38 = exact(tiny(37))?
+    if decimal.scale(s38) != 38 {
+        return Error("1e-38 did not parse at scale 38")
+    }
+    if decimal.print(exact("1e-38")?) != tiny(37) {
+        return Error("1e-38 did not read as 0.(37 zeroes)1")
+    }
+    out_of_range(tiny(38))?
+    out_of_range("1e-39")?
+    out_of_range("1.0e-38")?
+    out_of_range("-0.000000000000000000000000000000000000000")?
+    match decimal.mul(s19, s19) {
+        Ok(p) => {
+            if !decimal.same_representation(p, s38) {
+                return Error("1e-19 × 1e-19 is not 1e-38 at scale 38")
+            }
+        },
+        Error(_) => return Error("1e-19 × 1e-19 was refused at scale 38"),
+    }
+    overflows(decimal.mul(s19, s20), "1e-19 × 1e-20 at scale 39")?
+    overflows(decimal.mul(exact("0.0")?, s38), "0.0 × 1e-38 at scale 39")?
+    overflows(decimal.mul(s20, s20), "1e-20 × 1e-20 at scale 40")?
+    let one = exact("1")?
+    match decimal.rescale(one, 38, HalfEven) {
+        Ok(d) => {
+            if decimal.scale(d) != 38 || !decimal.numeric_eq(d, one) {
+                return Error("rescaling 1 to scale 38 changed it")
+            }
+        },
+        Error(_) => return Error("rescaling 1 to scale 38 was refused"),
+    }
+    overflows(decimal.rescale(one, 39, HalfEven), "rescale to scale 39")?
+    overflows(decimal.div(one, exact("3")?, 39, HalfEven), "div to scale 39")?
+    match decimal.div(one, exact("3")?, 38, Down) {
+        Ok(d) => {
+            let mut want = string.from("0.")
+            let mut i: u64 = 0
+            while i < 38 {
+                string.push(mut want, "3")
+                i += 1
+            }
+            if decimal.print(d) != want {
+                return Error("1 / 3 at scale 38 rounded down is not 0.(38 threes)")
+            }
+        },
+        Error(_) => return Error("div to scale 38 was refused"),
+    }
+    Ok(())
+}
+
+// A value with up to 12 significant digits at scale 0 to 12. Aligning a sum to scale 12 gives at
+// most a 25-digit coefficient, and a product with one more value stays under 10^37 at scale 24,
+// inside both bounds, so every law below holds without a refusal.
+fn text_of(negative: bool, coefficient: u64, scale: u64) -> String {
+    let digits = "\(coefficient)"
+    let n = string.byte_len(digits)
+    let mut s = string.new()
+    if negative {
+        string.push(mut s, "-")
+    }
+    if scale == 0 {
+        string.push(mut s, digits)
+        return s
+    }
+    if n <= scale {
+        string.push(mut s, "0.")
+        let mut i = n
+        while i < scale {
+            string.push(mut s, "0")
+            i += 1
+        }
+        string.push(mut s, digits)
+        return s
+    }
+    string.push(mut s, string.slice(digits, 0, n - scale))
+    string.push(mut s, ".")
+    string.push(mut s, string.slice(digits, n - scale, n))
+    s
+}
+
+fn value() -> std.prop.Gen[decimal.Decimal] {
+    std.prop.make(
+        fn(mut s: std.prop.Source) -> decimal.Decimal {
+            let negative = std.prop.below(mut s, 2) == 1
+            let coefficient = match std.prop.below(mut s, 4) {
+                0 => std.prop.below(mut s, 10),
+                1 => std.prop.below(mut s, 1000),
+                2 => std.prop.below(mut s, 1000000000),
+                _ => std.prop.below(mut s, 1000000000000),
+            }
+            let scale = std.prop.below(mut s, 13)
+            result.unwrap(decimal.parse(text_of(negative, coefficient, scale)))
+        },
+        fn(d: decimal.Decimal, mut out: String) {
+            string.push(mut out, decimal.print(d))
+        },
+    )
+}
+
+fn ok(
+    take r: Result[decimal.Decimal, decimal.DecimalError],
+    what: String,
+) -> Result[decimal.Decimal, String] {
+    match r {
+        Ok(d) => Ok(clone(d)),
+        Error(_) => {
+            let mut e = string.from(what)
+            string.push(mut e, " was refused inside the bounds")
+            Error(e)
+        },
+    }
+}
+
+fn law(cond: bool, what: String) -> Result[(), String] {
+    if cond {
+        Ok(())
+    } else {
+        Error(string.from(what))
+    }
+}
+
+fn holds[T](
+    take g: std.prop.Gen[T],
+    take l: own fn(T) -> Result[(), String],
+) -> Result[(), String] {
+    let mut cfg = std.prop.config()
+    cfg.cases = 2000
+    match std.prop.check(cfg, take g, take l) {
+        Ok(()) => Ok(()),
+        Error(()) => Error("an algebraic law failed; std.prop printed the shrunk case"),
+    }
+}
+
+// Commutativity, associativity, the identities, the inverse, distributivity, the order and
+// exact division, on values inside the bounds. A carry or borrow across the 64-bit limbs, a
+// sign slip or a scale alignment error breaks one of them.
+@test
+pub fn exact_arithmetic_is_a_ring_ordered_by_compare() -> Result[(), String] {
+    holds(
+        std.prop.triple(value(), value(), value()),
+        fn(x: (decimal.Decimal, decimal.Decimal, decimal.Decimal)) -> Result[(), String] {
+            let (a, b, c) = x
+            let ab = ok(decimal.add(a, b), "a + b")?
+            let ba = ok(decimal.add(b, a), "b + a")?
+            law(decimal.same_representation(ab, ba), "add is not commutative")?
+            let ab_c = ok(decimal.add(ab, c), "(a + b) + c")?
+            let a_bc = ok(decimal.add(a, ok(decimal.add(b, c), "b + c")?), "a + (b + c)")?
+            law(decimal.same_representation(ab_c, a_bc), "add is not associative")?
+            let back = ok(decimal.sub(ab, b), "(a + b) - b")?
+            law(decimal.numeric_eq(back, a), "(a + b) - b is not a")?
+            let zero = ok(decimal.sub(a, a), "a - a")?
+            law(
+                decimal.compare(zero, result.unwrap(decimal.parse("0"))) == Equal,
+                "a - a is not 0",
+            )?
+            let m = ok(decimal.mul(a, b), "a × b")?
+            law(
+                decimal.same_representation(m, ok(decimal.mul(b, a), "b × a")?),
+                "mul is not commutative",
+            )?
+            let one = result.unwrap(decimal.parse("1"))
+            law(
+                decimal.same_representation(ok(decimal.mul(a, one), "a × 1")?, a),
+                "1 is not the unit of mul",
+            )?
+            let lhs = ok(decimal.mul(a, ok(decimal.add(b, c), "b + c")?), "a × (b + c)")?
+            let rhs = ok(decimal.add(m, ok(decimal.mul(a, c), "a × c")?), "a × b + a × c")?
+            law(decimal.same_representation(lhs, rhs), "mul does not distribute over add")?
+            let sign = decimal.compare(
+                ok(decimal.sub(a, b), "a - b")?,
+                result.unwrap(decimal.parse("0")),
+            )
+            law(decimal.compare(a, b) == sign, "compare disagrees with the sign of a - b")?
+            law(
+                decimal.compare(b, a)
+                    == match sign {
+                        Less => Greater,
+                        Greater => Less,
+                        Equal => Equal,
+                    },
+                "compare is not antisymmetric",
+            )?
+            if decimal.compare(b, result.unwrap(decimal.parse("0"))) != Equal {
+                for mode in modes() {
+                    let q = ok(decimal.div(m, b, decimal.scale(a), mode), "a × b / b")?
+                    law(decimal.same_representation(q, a), "a × b / b is not a in some mode")?
+                }
+            }
+            Ok(())
+        },
+    )
+}
+
+// Rescaling up is exact in every mode, and rescaling back down returns the same
+// representation in every mode, because the dropped digits are zero.
+@test
+pub fn rescale_up_then_down_is_the_identity() -> Result[(), String] {
+    holds(
+        std.prop.pair(value(), std.prop.u64_in(0, 20)),
+        fn(x: (decimal.Decimal, u64)) -> Result[(), String] {
+            let (a, k) = x
+            let s = decimal.scale(a)
+            let up_to: u32 = s + int.narrow(k)
+            for mode in modes() {
+                let up = ok(decimal.rescale(a, up_to, mode), "rescale up")?
+                law(
+                    decimal.numeric_eq(up, a) && decimal.scale(up) == up_to,
+                    "rescale up changed the value",
+                )?
+                let down = ok(decimal.rescale(up, s, mode), "rescale down")?
+                law(
+                    decimal.same_representation(down, a),
+                    "rescale up then down is not the identity",
+                )?
+            }
+            Ok(())
+        },
+    )
+}
+
+fn modes() -> List[decimal.Rounding] {
+    let all: List[decimal.Rounding] = [HalfEven, HalfUp, HalfDown, Up, Down, Ceiling, Floor]
+    all
+}
