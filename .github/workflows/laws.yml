@@ -16,10 +16,7 @@ jobs:
   laws:
     uses: hirsel-lang/.github/.github/workflows/package-laws.yml@27f46e447df4de5ff3bb2d15158bbc16a187ea60
     with:
-      paths: |-
-        .
-        tools/audit
-      floors: '{".": 22, "tools/audit": 4}'
+      floors: '{".": 22}'
       required: |-
         hirsel.ai/decimal@1/dectest/dectest_add
         hirsel.ai/decimal@1/dectest/dectest_subtract
@@ -72,5 +69,8 @@ jobs:
       - name: Check decimal's authority law
         working-directory: tools/audit
         run: |
+          hirsel fmt --check .
+          hirsel check . --frozen
+          hirsel test . --all --frozen --rerun -j 2
           hirsel build . --frozen -o decimal-audit
           ./decimal-audit < ../../examples/consumer/audit.json
