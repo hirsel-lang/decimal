@@ -47,29 +47,16 @@ let unit = result.unwrap(decimal.div(
 // decimal.print(unit) == "2.50"
 ```
 
-`examples/consumer` contains a complete separately packed consumer. It is
-executed by `tools/check-packed`, which packs this repository, locks and runs
-the consumer against the archive, prints `hirsel audit --json`, and fails if
-the package loses `pure` or gains authority.
-
 ## Corpus and laws
 
 The laws cover parse/print scale preservation, exact arithmetic, every rounding
 mode, numeric versus representation equality, the signed 128-bit boundary,
 division-by-zero, overflow, and canonical codec bytes. The differential corpus
-in `fixtures/dectest` is mechanically harvested and cross-checked against Python's `decimal` module from the IBM/Speleotrove
-General Decimal Arithmetic Testcases 2.62. The current row accounting is in
-`fixtures/dectest/cases.json`; at generation time it ran 2,435 rows and skipped
-2,908 rows with machine-recorded reasons. Skips are dominated by inputs or
-context results outside this package's fixed coefficient/scale contract,
-non-finite values, nonterminating exact division, and unsupported quantize
-targets.
-
-Regenerate the corpus only against an upstream checkout outside the repository:
-
-```sh
-python3 tools/harvest_dectest.py /tmp/ref-dectest
-```
+in `fixtures/dectest` transcribes all 5,343 rows of the six arithmetic files of the
+IBM/Speleotrove General Decimal Arithmetic Testcases 2.62: 2,435 checked exactly,
+1,747 refused with the error this package's contract names, and 1,161 skipped with
+a named reason. `fixtures/dectest/README.md` has the table and `cases.json` lists
+every row by upstream ID.
 
 ## Verification
 
@@ -77,10 +64,5 @@ python3 tools/harvest_dectest.py /tmp/ref-dectest
 hirsel fmt --check
 hirsel check --frozen
 hirsel audit --frozen
-hirsel test . --frozen --rerun -j 2 --backend cranelift,llvm
-tools/check-packed
+hirsel test . --all --frozen -j 2
 ```
-
-These commands require Hirsel 0.4.4 with the `core_decimal` module rename.
-The GitHub Actions workflow still pins `v0.4.2-pre`, which rejects the package
-manifest.

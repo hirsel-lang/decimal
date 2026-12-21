@@ -1,18 +1,31 @@
 # IBM General Decimal Arithmetic corpus
 
-`cases.hirsel` and `cases.json` are generated mechanically by
-`tools/harvest_dectest.py` from the decimal arithmetic testcases in the
-Speleotrove/IBM `dectest` distribution, testcase version 2.62. The upstream
-checkout is deliberately kept outside this repository.
+The six arithmetic files (`add`, `subtract`, `multiply`, `divide`, `quantize`,
+`compare`) of the Speleotrove/IBM `dectest` distribution, testcase version 2.62
+(`https://speleotrove.com/decimal/dectest.zip`, SHA-256
+`b70a224cd52e82b7a8150aedac5efa2d0cb3941696fd829bdbe674f9f65c3926`), are
+transcribed row by row. The upstream archive stays outside this repository;
+unpack it to `/tmp/ref-dectest` to compare.
 
-The harvester keeps only rows whose operands, exact fixed-point result, scale,
-and signed 128-bit coefficient fit this package's documented representation.
-Rows using non-finite values, a wider arithmetic context, nonterminating exact
-division, unsupported quantize targets, or representation details outside this
-package are skipped. `cases.json` records every included row and the per-reason
-skip tally. Exact integer arithmetic normalizes the fixed-point expected results, and
-every included row is independently checked against Python's `decimal` module
-with a 100-digit context before emission.
+Every one of the 5343 upstream rows is in exactly one class, listed by upstream
+ID in `cases.json`:
+
+| Class | Rows | Where |
+| --- | ---: | --- |
+| Checked: the exact fixed-point result equals the IBM result | 2435 | `cases.hirsel` |
+| Refused by `parse`: `ParseOutOfRange` (coefficient beyond signed 128 bits or scale beyond 38) | 957 | `refusals.hirsel` |
+| Refused by `parse`: `ParseInvalid` (NaN, infinities, non-decimal text) | 705 | `refusals.hirsel` |
+| Refused by the operation: `Overflow` (exact result or target scale outside the range) | 37 | `refusals.hirsel` |
+| Refused by `div`: `DivisionByZero` | 48 | `refusals.hirsel` |
+| Skipped: IBM rounds the result to its context precision; this package is exact | 851 | `cases.json` |
+| Skipped: nonterminating quotient, which IBM rounds to context precision | 76 | `cases.json` |
+| Skipped: positive quantum exponent; the target scale is unsigned | 148 | `cases.json` |
+| Skipped: quantum operand outside the scale range | 59 | `cases.json` |
+| Skipped: IBM non-finite result for finite operands | 27 | `cases.json` |
+
+A checked row's expected value is the IBM result, accepted only when exact
+integer arithmetic and Python's `decimal` module at 100 digits both agree with
+it. A refused row's expected error follows the contract in `decimal.hirsel`.
 
 Upstream copyright notices:
 

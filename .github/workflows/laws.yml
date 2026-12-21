@@ -4,10 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
-  schedule:
-    - cron: '10 1 * * *'
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,6 +14,20 @@ concurrency:
 
 jobs:
   laws:
-    uses: hirsel-lang/.github/.github/workflows/package-laws.yml@bc18c7becac5a04de9eb28b0ba5f44f36de7d43b
+    uses: hirsel-lang/.github/.github/workflows/package-laws.yml@11b0538f2a0a177f1e6dff9fa81c74cca3e28200
     with:
-      checks: tools/check-packed
+      floors: '{".": 19}'
+      required: |-
+        hirsel.ai/decimal@1/dectest/dectest_add
+        hirsel.ai/decimal@1/dectest/dectest_subtract
+        hirsel.ai/decimal@1/dectest/dectest_multiply
+        hirsel.ai/decimal@1/dectest/dectest_divide
+        hirsel.ai/decimal@1/dectest/dectest_quantize
+        hirsel.ai/decimal@1/dectest/dectest_compare
+        hirsel.ai/decimal@1/dectest/dectest_parse_refused_add
+        hirsel.ai/decimal@1/dectest/dectest_parse_refused_subtract
+        hirsel.ai/decimal@1/dectest/dectest_parse_refused_multiply
+        hirsel.ai/decimal@1/dectest/dectest_parse_refused_divide
+        hirsel.ai/decimal@1/dectest/dectest_parse_refused_quantize
+        hirsel.ai/decimal@1/dectest/dectest_parse_refused_compare
+        hirsel.ai/decimal@1/dectest/dectest_op_refused

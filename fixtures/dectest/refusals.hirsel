@@ -1,0 +1,2050 @@
+// IBM General Decimal Arithmetic testcases 2.62: the rows this package refuses, by the
+// spec reason in decimal.hirsel. Transcribed from /tmp/ref-dectest; see README.md.
+
+fn refuse_parse(id: String, text: String, out_of_range: bool) -> Result[(), String] {
+    match decimal.parse(string.from(text)) {
+        Error(ParseOutOfRange) => if out_of_range {
+            Ok(())
+        } else {
+            Error(string.from(id))
+        },
+        Error(_) => if out_of_range {
+            Error(string.from(id))
+        } else {
+            Ok(())
+        },
+        Ok(_) => Error(string.from(id)),
+    }
+}
+
+fn refuse_op(
+    id: String,
+    actual: Result[decimal.Decimal, decimal.DecimalError],
+    expected: decimal.DecimalError,
+) -> Result[(), String] {
+    match actual {
+        Error(e) => if e == expected {
+            Ok(())
+        } else {
+            Error(string.from(id))
+        },
+        Ok(_) => Error(string.from(id)),
+    }
+}
+
+@test
+pub fn dectest_parse_refused_add() -> Result[(), String] {
+    refuse_parse("addx111", "-5E100", true)?
+    refuse_parse("addx136", "-5E100", true)?
+    refuse_parse("addx362", "0E-50", true)?
+    refuse_parse("addx363", "10000E-50", true)?
+    refuse_parse("addx364", "9.999999E+92", true)?
+    refuse_parse("addx406", "77e-999", true)?
+    refuse_parse("addx407", "77e-9999999", true)?
+    refuse_parse("addx416", "77e-999", true)?
+    refuse_parse("addx417", "77e-9999999", true)?
+    refuse_parse("addx426", "77e-999", true)?
+    refuse_parse("addx427", "77e-9999999", true)?
+    refuse_parse("addx436", "77e-999", true)?
+    refuse_parse("addx437", "77e-9999999", true)?
+    refuse_parse("addx446", "-77e-999", true)?
+    refuse_parse("addx447", "-77e-9999999", true)?
+    refuse_parse("addx456", "-77e-999", true)?
+    refuse_parse("addx457", "-77e-9999999", true)?
+    refuse_parse("addx466", "-77e-999", true)?
+    refuse_parse("addx467", "-77e-9999999", true)?
+    refuse_parse("addx476", "-77e-999", true)?
+    refuse_parse("addx477", "-77e-9999999", true)?
+    refuse_parse("addx486", "77e-999", true)?
+    refuse_parse("addx487", "77e-9999999", true)?
+    refuse_parse("addx496", "77e-999", true)?
+    refuse_parse("addx497", "77e-9999999", true)?
+    refuse_parse("addx506", "77e-999", true)?
+    refuse_parse("addx507", "77e-9999999", true)?
+    refuse_parse("addx516", "77e-999", true)?
+    refuse_parse("addx517", "77e-9999999", true)?
+    refuse_parse("addx561", "1e-398", true)?
+    refuse_parse("addx562", "9.000000000000000E+384", true)?
+    refuse_parse("addx563", "1e-388", true)?
+    refuse_parse("addx564", "9.000000000000000E+374", true)?
+    refuse_parse("addx780", "-Inf", false)?
+    refuse_parse("addx781", "-Inf", false)?
+    refuse_parse("addx782", "-Inf", false)?
+    refuse_parse("addx783", "-Inf", false)?
+    refuse_parse("addx784", "-Inf", false)?
+    refuse_parse("addx785", "-Inf", false)?
+    refuse_parse("addx786", "-Inf", false)?
+    refuse_parse("addx787", "-Inf", false)?
+    refuse_parse("addx788", "-Inf", false)?
+    refuse_parse("addx789", "-Inf", false)?
+    refuse_parse("addx790", "-Inf", false)?
+    refuse_parse("addx791", "-Inf", false)?
+    refuse_parse("addx792", "-Inf", false)?
+    refuse_parse("addx793", "-Inf", false)?
+    refuse_parse("addx794", "Inf", false)?
+    refuse_parse("addx800", "Inf", false)?
+    refuse_parse("addx801", "Inf", false)?
+    refuse_parse("addx802", "Inf", false)?
+    refuse_parse("addx803", "Inf", false)?
+    refuse_parse("addx804", "Inf", false)?
+    refuse_parse("addx805", "Inf", false)?
+    refuse_parse("addx806", "Inf", false)?
+    refuse_parse("addx807", "Inf", false)?
+    refuse_parse("addx808", "Inf", false)?
+    refuse_parse("addx809", "-Inf", false)?
+    refuse_parse("addx810", "Inf", false)?
+    refuse_parse("addx811", "Inf", false)?
+    refuse_parse("addx812", "Inf", false)?
+    refuse_parse("addx813", "Inf", false)?
+    refuse_parse("addx814", "Inf", false)?
+    refuse_parse("addx815", "Inf", false)?
+    refuse_parse("addx821", "NaN", false)?
+    refuse_parse("addx822", "NaN", false)?
+    refuse_parse("addx823", "NaN", false)?
+    refuse_parse("addx824", "NaN", false)?
+    refuse_parse("addx825", "NaN", false)?
+    refuse_parse("addx826", "NaN", false)?
+    refuse_parse("addx827", "NaN", false)?
+    refuse_parse("addx828", "NaN", false)?
+    refuse_parse("addx829", "NaN", false)?
+    refuse_parse("addx830", "-Inf", false)?
+    refuse_parse("addx831", "NaN", false)?
+    refuse_parse("addx832", "NaN", false)?
+    refuse_parse("addx833", "NaN", false)?
+    refuse_parse("addx834", "NaN", false)?
+    refuse_parse("addx835", "NaN", false)?
+    refuse_parse("addx836", "NaN", false)?
+    refuse_parse("addx837", "Inf", false)?
+    refuse_parse("addx841", "sNaN", false)?
+    refuse_parse("addx842", "sNaN", false)?
+    refuse_parse("addx843", "sNaN", false)?
+    refuse_parse("addx844", "sNaN", false)?
+    refuse_parse("addx845", "sNaN", false)?
+    refuse_parse("addx846", "sNaN", false)?
+    refuse_parse("addx847", "sNaN", false)?
+    refuse_parse("addx848", "sNaN", false)?
+    refuse_parse("addx849", "sNaN", false)?
+    refuse_parse("addx850", "NaN", false)?
+    refuse_parse("addx851", "-Inf", false)?
+    refuse_parse("addx852", "sNaN", false)?
+    refuse_parse("addx853", "sNaN", false)?
+    refuse_parse("addx854", "sNaN", false)?
+    refuse_parse("addx855", "sNaN", false)?
+    refuse_parse("addx856", "sNaN", false)?
+    refuse_parse("addx857", "sNaN", false)?
+    refuse_parse("addx858", "Inf", false)?
+    refuse_parse("addx859", "NaN", false)?
+    refuse_parse("addx861", "NaN1", false)?
+    refuse_parse("addx862", "+NaN2", false)?
+    refuse_parse("addx863", "NaN3", false)?
+    refuse_parse("addx864", "NaN4", false)?
+    refuse_parse("addx865", "NaN5", false)?
+    refuse_parse("addx866", "-Inf", false)?
+    refuse_parse("addx867", "NaN8", false)?
+    refuse_parse("addx868", "NaN9", false)?
+    refuse_parse("addx869", "Inf", false)?
+    refuse_parse("addx871", "sNaN11", false)?
+    refuse_parse("addx872", "sNaN12", false)?
+    refuse_parse("addx873", "sNaN13", false)?
+    refuse_parse("addx874", "sNaN14", false)?
+    refuse_parse("addx875", "sNaN15", false)?
+    refuse_parse("addx876", "NaN16", false)?
+    refuse_parse("addx877", "-Inf", false)?
+    refuse_parse("addx878", "sNaN21", false)?
+    refuse_parse("addx879", "sNaN22", false)?
+    refuse_parse("addx880", "Inf", false)?
+    refuse_parse("addx881", "+NaN25", false)?
+    refuse_parse("addx882", "-NaN26", false)?
+    refuse_parse("addx883", "-sNaN27", false)?
+    refuse_parse("addx884", "-NaN30", false)?
+    refuse_parse("addx885", "-sNaN31", false)?
+    refuse_parse("addx890", "1E+999999999", true)?
+    refuse_parse("addx891", "9E+999999999", true)?
+    refuse_parse("addx892", "-1.1E-999999999", true)?
+    refuse_parse("addx893", "1E-999999999", true)?
+    refuse_parse("addx894", "-1.0001E-999999999", true)?
+    refuse_parse("addx895", "1E-999999999", true)?
+    refuse_parse("addx896", "-1E+999999999", true)?
+    refuse_parse("addx897", "-9E+999999999", true)?
+    refuse_parse("addx898", "+1.1E-999999999", true)?
+    refuse_parse("addx899", "-1E-999999999", true)?
+    refuse_parse("addx900", "+1.0001E-999999999", true)?
+    refuse_parse("addx901", "-1E-999999999", true)?
+    refuse_parse("addx902", "-1E+999999999", true)?
+    refuse_parse("addx903", "-9E+999999999", true)?
+    refuse_parse("addx904", "-9.999E+999999999", true)?
+    refuse_parse("addx905", "-9.999E+999999999", true)?
+    refuse_parse("addx906", "9.999E+999999999", true)?
+    refuse_parse("addx907", "9.999E+999999999", true)?
+    refuse_parse("addx910", "1.00E-999", true)?
+    refuse_parse("addx911", "0.1E-999", true)?
+    refuse_parse("addx912", "0.10E-999", true)?
+    refuse_parse("addx913", "0.100E-999", true)?
+    refuse_parse("addx914", "0.01E-999", true)?
+    refuse_parse("addx915", "0.999E-999", true)?
+    refuse_parse("addx916", "0.099E-999", true)?
+    refuse_parse("addx917", "0.009E-999", true)?
+    refuse_parse("addx918", "0.001E-999", true)?
+    refuse_parse("addx919", "0.0009E-999", true)?
+    refuse_parse("addx920", "0.0001E-999", true)?
+    refuse_parse("addx930", "-1.00E-999", true)?
+    refuse_parse("addx931", "-0.1E-999", true)?
+    refuse_parse("addx932", "-0.10E-999", true)?
+    refuse_parse("addx933", "-0.100E-999", true)?
+    refuse_parse("addx934", "-0.01E-999", true)?
+    refuse_parse("addx935", "-0.999E-999", true)?
+    refuse_parse("addx936", "-0.099E-999", true)?
+    refuse_parse("addx937", "-0.009E-999", true)?
+    refuse_parse("addx938", "-0.001E-999", true)?
+    refuse_parse("addx939", "-0.0009E-999", true)?
+    refuse_parse("addx940", "-0.0001E-999", true)?
+    refuse_parse("addx950", "1.00E-999", true)?
+    refuse_parse("addx951", "0.1E-999", true)?
+    refuse_parse("addx952", "0.10E-999", true)?
+    refuse_parse("addx953", "0.100E-999", true)?
+    refuse_parse("addx954", "0.01E-999", true)?
+    refuse_parse("addx955", "0.999E-999", true)?
+    refuse_parse("addx956", "0.099E-999", true)?
+    refuse_parse("addx957", "0.009E-999", true)?
+    refuse_parse("addx958", "0.001E-999", true)?
+    refuse_parse("addx959", "0.0009E-999", true)?
+    refuse_parse("addx960", "0.0001E-999", true)?
+    refuse_parse("addx961", "1.00E-999", true)?
+    refuse_parse("addx962", "0.1E-999", true)?
+    refuse_parse("addx963", "0.10E-999", true)?
+    refuse_parse("addx964", "0.100E-999", true)?
+    refuse_parse("addx965", "0.01E-999", true)?
+    refuse_parse("addx966", "0.999E-999", true)?
+    refuse_parse("addx967", "0.099E-999", true)?
+    refuse_parse("addx968", "0.009E-999", true)?
+    refuse_parse("addx969", "0.001E-999", true)?
+    refuse_parse("addx970", "0.0009E-999", true)?
+    refuse_parse("addx971", "0.0001E-999", true)?
+    refuse_parse("addx566", "99999061735E-394", true)?
+    refuse_parse("addx567", "99999061735E-394", true)?
+    refuse_parse("addx568", "99999061735E-394", true)?
+    refuse_parse("addx571", "1E-383", true)?
+    refuse_parse("addx572", "1E-384", true)?
+    refuse_parse("addx573", "1E-383", true)?
+    refuse_parse("addx574", "1E-383", true)?
+    refuse_parse("addx575", "1E-383", true)?
+    refuse_parse("addx576", "1E-383", true)?
+    refuse_parse("addx577", "1E-383", true)?
+    refuse_parse("addx578", "1E-383", true)?
+    refuse_parse("addx579", "1E-383", true)?
+    refuse_parse("addx580", "1E-383", true)?
+    refuse_parse("addx973", "9.999999E+96", true)?
+    refuse_parse("addx974", "9999999E+90", true)?
+    refuse_parse("addx975", "9999999E+90", true)?
+    refuse_parse("addx976", "9999999E+90", true)?
+    refuse_parse("addx977", "9999999E+90", true)?
+    refuse_parse("addx978", "9999999E+90", true)?
+    refuse_parse("addx979", "9999999E+90", true)?
+    refuse_parse("addx980", "9999999E+90", true)?
+    refuse_parse("addx981", "9999999E+90", true)?
+    refuse_parse("addx982", "9999999E+90", true)?
+    refuse_parse("addx983", "9999999E+90", true)?
+    refuse_parse("addx984", "9999999E+90", true)?
+    refuse_parse("addx986", "-9.999999E+96", true)?
+    refuse_parse("addx987", "-9999999E+90", true)?
+    refuse_parse("addx988", "-9999999E+90", true)?
+    refuse_parse("addx989", "-9999999E+90", true)?
+    refuse_parse("addx990", "-9999999E+90", true)?
+    refuse_parse("addx991", "-9999999E+90", true)?
+    refuse_parse("addx992", "-9999999E+90", true)?
+    refuse_parse("addx993", "-9999999E+90", true)?
+    refuse_parse("addx994", "-9999999E+90", true)?
+    refuse_parse("addx995", "-9999999E+90", true)?
+    refuse_parse("addx996", "-9999999E+90", true)?
+    refuse_parse("addx997", "-9999999E+90", true)?
+    refuse_parse("addx1001", "1.52444E-80", true)?
+    refuse_parse("addx1002", "1.52445E-80", true)?
+    refuse_parse("addx1003", "1.52446E-80", true)?
+    refuse_parse("addx1004", "1.52444E-80", true)?
+    refuse_parse("addx1005", "1.52445E-80", true)?
+    refuse_parse("addx1006", "1.52446E-80", true)?
+    refuse_parse("addx1011", "1.52444E-80", true)?
+    refuse_parse("addx1012", "1.52445E-80", true)?
+    refuse_parse("addx1013", "1.52446E-80", true)?
+    refuse_parse("addx1014", "1E-100", true)?
+    refuse_parse("addx1015", "1E-100", true)?
+    refuse_parse("addx1016", "1E-100", true)?
+    refuse_parse("addx1021", "1.52443E-80", true)?
+    refuse_parse("addx1022", "1.52444E-80", true)?
+    refuse_parse("addx1023", "1.52445E-80", true)?
+    refuse_parse("addx1024", "1.00001E-80", true)?
+    refuse_parse("addx1025", "1.00001E-80", true)?
+    refuse_parse("addx1026", "1.00001E-80", true)?
+    refuse_parse("addx1100", "-1e-383", true)?
+    refuse_parse("addx1101", "-1e-383", true)?
+    refuse_parse("addx1103", "-1e-383", true)?
+    refuse_parse("addx1104", "-1e-383", true)?
+    refuse_parse("addx1105", "-1e-383", true)?
+    refuse_parse("addx1106", "-1e-383", true)?
+    refuse_parse("addx1107", "-1e-383", true)?
+    refuse_parse("addx1108", "-1e-383", true)?
+    refuse_parse("addx1109", "-1e-383", true)?
+    refuse_parse("addx1110", "+1e-383", true)?
+    refuse_parse("addx1111", "+1e-383", true)?
+    refuse_parse("addx1113", "+1e-383", true)?
+    refuse_parse("addx1114", "+1e-383", true)?
+    refuse_parse("addx1115", "+1e-383", true)?
+    refuse_parse("addx1116", "+1e-383", true)?
+    refuse_parse("addx1117", "+1e-383", true)?
+    refuse_parse("addx1118", "+1e-383", true)?
+    refuse_parse("addx1119", "+1e-383", true)?
+    refuse_parse("addx1120", "+1e-383", true)?
+    refuse_parse("addx1121", "+1e-383", true)?
+    refuse_parse("addx1123", "+1e-383", true)?
+    refuse_parse("addx1124", "+1e-383", true)?
+    refuse_parse("addx1125", "+1e-383", true)?
+    refuse_parse("addx1126", "+1e-383", true)?
+    refuse_parse("addx1127", "+1e-383", true)?
+    refuse_parse("addx1128", "+1e-383", true)?
+    refuse_parse("addx1129", "+1e-383", true)?
+    refuse_parse("addx1130", "-1e-200", true)?
+    refuse_parse("addx1131", "1.000000E-94", true)?
+    refuse_parse("addx1132", "1.000001E-95", true)?
+    refuse_parse("addx1133", "1.000000E-95", true)?
+    refuse_parse("addx1134", "0.999999E-95", true)?
+    refuse_parse("addx1135", "0.001000E-95", true)?
+    refuse_parse("addx1136", "0.000999E-95", true)?
+    refuse_parse("addx1137", "1.000000E-95", true)?
+    refuse_parse("addx1138", "10000E-101", true)?
+    refuse_parse("addx1139", "1000E-101", true)?
+    refuse_parse("addx1140", "100E-101", true)?
+    refuse_parse("addx1141", "10E-101", true)?
+    refuse_parse("addx1142", "1E-101", true)?
+    refuse_parse("addx1143", "0E-101", true)?
+    refuse_parse("addx1144", "1E-102", true)?
+    refuse_parse("addx1151", "10000E-102", true)?
+    refuse_parse("addx1152", "1000E-102", true)?
+    refuse_parse("addx1153", "100E-102", true)?
+    refuse_parse("addx1154", "10E-102", true)?
+    refuse_parse("addx1155", "1E-102", true)?
+    refuse_parse("addx1156", "0E-102", true)?
+    refuse_parse("addx1157", "1E-103", true)?
+    refuse_parse("addx1160", "100E-105", true)?
+    refuse_parse("addx1161", "100E-105", true)?
+    refuse_parse("addx1504", "0E-400", true)?
+    refuse_parse("addx1505", "-0E-400", true)?
+    refuse_parse("addx1506", "0E-400", true)?
+    refuse_parse("addx1507", "-0E-400", true)?
+    refuse_parse("addx1511", "1E-401", true)?
+    refuse_parse("addx1512", "-1E-401", true)?
+    refuse_parse("addx1513", "1E-401", true)?
+    refuse_parse("addx1514", "-1E-401", true)?
+    refuse_parse("addx1515", "1E-401", true)?
+    refuse_parse("addx1516", "-1E-401", true)?
+    refuse_parse("addx1517", "1E-401", true)?
+    refuse_parse("addx1518", "-1E-401", true)?
+    refuse_parse("addx1524", "0E-400", true)?
+    refuse_parse("addx1525", "-0E-400", true)?
+    refuse_parse("addx1526", "0E-400", true)?
+    refuse_parse("addx1527", "-0E-400", true)?
+    refuse_parse("addx1531", "1E-401", true)?
+    refuse_parse("addx1532", "-1E-401", true)?
+    refuse_parse("addx1533", "1E-401", true)?
+    refuse_parse("addx1534", "-1E-401", true)?
+    refuse_parse("addx1535", "1E-401", true)?
+    refuse_parse("addx1536", "-1E-401", true)?
+    refuse_parse("addx1537", "1E-401", true)?
+    refuse_parse("addx1538", "-1E-401", true)?
+    refuse_parse("addx1544", "0E-400", true)?
+    refuse_parse("addx1545", "-0E-400", true)?
+    refuse_parse("addx1546", "0E-400", true)?
+    refuse_parse("addx1547", "-0E-400", true)?
+    refuse_parse("addx1551", "1E-401", true)?
+    refuse_parse("addx1552", "-1E-401", true)?
+    refuse_parse("addx1553", "1E-401", true)?
+    refuse_parse("addx1554", "-1E-401", true)?
+    refuse_parse("addx1555", "1E-401", true)?
+    refuse_parse("addx1556", "-1E-401", true)?
+    refuse_parse("addx1557", "1E-401", true)?
+    refuse_parse("addx1558", "-1E-401", true)?
+    refuse_parse("addx1564", "0E-400", true)?
+    refuse_parse("addx1565", "-0E-400", true)?
+    refuse_parse("addx1566", "0E-400", true)?
+    refuse_parse("addx1567", "-0E-400", true)?
+    refuse_parse("addx1571", "1E-401", true)?
+    refuse_parse("addx1572", "-1E-401", true)?
+    refuse_parse("addx1573", "1E-401", true)?
+    refuse_parse("addx1574", "-1E-401", true)?
+    refuse_parse("addx1575", "1E-401", true)?
+    refuse_parse("addx1576", "-1E-401", true)?
+    refuse_parse("addx1577", "1E-401", true)?
+    refuse_parse("addx1578", "-1E-401", true)?
+    refuse_parse("addx1584", "0E-400", true)?
+    refuse_parse("addx1585", "-0E-400", true)?
+    refuse_parse("addx1586", "0E-400", true)?
+    refuse_parse("addx1587", "-0E-400", true)?
+    refuse_parse("addx1591", "1E-401", true)?
+    refuse_parse("addx1592", "-1E-401", true)?
+    refuse_parse("addx1593", "1E-401", true)?
+    refuse_parse("addx1594", "-1E-401", true)?
+    refuse_parse("addx1595", "1E-401", true)?
+    refuse_parse("addx1596", "-1E-401", true)?
+    refuse_parse("addx1597", "1E-401", true)?
+    refuse_parse("addx1598", "-1E-401", true)?
+    refuse_parse("addx1604", "0E-400", true)?
+    refuse_parse("addx1605", "-0E-400", true)?
+    refuse_parse("addx1606", "0E-400", true)?
+    refuse_parse("addx1607", "-0E-400", true)?
+    refuse_parse("addx1611", "1E-401", true)?
+    refuse_parse("addx1612", "-1E-401", true)?
+    refuse_parse("addx1613", "1E-401", true)?
+    refuse_parse("addx1614", "-1E-401", true)?
+    refuse_parse("addx1615", "1E-401", true)?
+    refuse_parse("addx1616", "-1E-401", true)?
+    refuse_parse("addx1617", "1E-401", true)?
+    refuse_parse("addx1618", "-1E-401", true)?
+    refuse_parse("addx1624", "0E-400", true)?
+    refuse_parse("addx1625", "-0E-400", true)?
+    refuse_parse("addx1626", "0E-400", true)?
+    refuse_parse("addx1627", "-0E-400", true)?
+    refuse_parse("addx1631", "1E-401", true)?
+    refuse_parse("addx1632", "-1E-401", true)?
+    refuse_parse("addx1633", "1E-401", true)?
+    refuse_parse("addx1634", "-1E-401", true)?
+    refuse_parse("addx1635", "1E-401", true)?
+    refuse_parse("addx1636", "-1E-401", true)?
+    refuse_parse("addx1637", "1E-401", true)?
+    refuse_parse("addx1638", "-1E-401", true)?
+    refuse_parse("addx6069", "\"-1234567890123455.234567890123454\"", false)?
+    refuse_parse("addx6111", "-5E100", true)?
+    refuse_parse("addx6136", "-5E100", true)?
+    refuse_parse("addx6362", "0E-50", true)?
+    refuse_parse("addx6363", "10000E-50", true)?
+    refuse_parse("addx6364", "0e-398", true)?
+    refuse_parse("addx6406", "77e-99", true)?
+    refuse_parse("addx6416", "77e-99", true)?
+    refuse_parse("addx6426", "77e-99", true)?
+    refuse_parse("addx6436", "77e-99", true)?
+    refuse_parse("addx6446", "-77e-99", true)?
+    refuse_parse("addx6456", "-77e-99", true)?
+    refuse_parse("addx6466", "-77e-99", true)?
+    refuse_parse("addx6476", "-77e-99", true)?
+    refuse_parse("addx6486", "77e-99", true)?
+    refuse_parse("addx6496", "77e-99", true)?
+    refuse_parse("addx6506", "77e-99", true)?
+    refuse_parse("addx6516", "77e-99", true)?
+    refuse_parse("addx6561", "1e-398", true)?
+    refuse_parse("addx6562", "9.000000000000000E+384", true)?
+    refuse_parse("addx6563", "1e-388", true)?
+    refuse_parse("addx6564", "9.000000000000000E+374", true)?
+    refuse_parse("addx6780", "-Inf", false)?
+    refuse_parse("addx6781", "-Inf", false)?
+    refuse_parse("addx6782", "-Inf", false)?
+    refuse_parse("addx6783", "-Inf", false)?
+    refuse_parse("addx6784", "-Inf", false)?
+    refuse_parse("addx6785", "-Inf", false)?
+    refuse_parse("addx6786", "-Inf", false)?
+    refuse_parse("addx6787", "-Inf", false)?
+    refuse_parse("addx6788", "-Inf", false)?
+    refuse_parse("addx6789", "-Inf", false)?
+    refuse_parse("addx6790", "-Inf", false)?
+    refuse_parse("addx6791", "-Inf", false)?
+    refuse_parse("addx6792", "-Inf", false)?
+    refuse_parse("addx6793", "-Inf", false)?
+    refuse_parse("addx6794", "Inf", false)?
+    refuse_parse("addx6800", "Inf", false)?
+    refuse_parse("addx6801", "Inf", false)?
+    refuse_parse("addx6802", "Inf", false)?
+    refuse_parse("addx6803", "Inf", false)?
+    refuse_parse("addx6804", "Inf", false)?
+    refuse_parse("addx6805", "Inf", false)?
+    refuse_parse("addx6806", "Inf", false)?
+    refuse_parse("addx6807", "Inf", false)?
+    refuse_parse("addx6808", "Inf", false)?
+    refuse_parse("addx6809", "-Inf", false)?
+    refuse_parse("addx6810", "Inf", false)?
+    refuse_parse("addx6811", "Inf", false)?
+    refuse_parse("addx6812", "Inf", false)?
+    refuse_parse("addx6813", "Inf", false)?
+    refuse_parse("addx6814", "Inf", false)?
+    refuse_parse("addx6815", "Inf", false)?
+    refuse_parse("addx6821", "NaN", false)?
+    refuse_parse("addx6822", "NaN", false)?
+    refuse_parse("addx6823", "NaN", false)?
+    refuse_parse("addx6824", "NaN", false)?
+    refuse_parse("addx6825", "NaN", false)?
+    refuse_parse("addx6826", "NaN", false)?
+    refuse_parse("addx6827", "NaN", false)?
+    refuse_parse("addx6828", "NaN", false)?
+    refuse_parse("addx6829", "NaN", false)?
+    refuse_parse("addx6830", "-Inf", false)?
+    refuse_parse("addx6831", "NaN", false)?
+    refuse_parse("addx6832", "NaN", false)?
+    refuse_parse("addx6833", "NaN", false)?
+    refuse_parse("addx6834", "NaN", false)?
+    refuse_parse("addx6835", "NaN", false)?
+    refuse_parse("addx6836", "NaN", false)?
+    refuse_parse("addx6837", "Inf", false)?
+    refuse_parse("addx6841", "sNaN", false)?
+    refuse_parse("addx6842", "sNaN", false)?
+    refuse_parse("addx6843", "sNaN", false)?
+    refuse_parse("addx6844", "sNaN", false)?
+    refuse_parse("addx6845", "sNaN", false)?
+    refuse_parse("addx6846", "sNaN", false)?
+    refuse_parse("addx6847", "sNaN", false)?
+    refuse_parse("addx6848", "sNaN", false)?
+    refuse_parse("addx6849", "sNaN", false)?
+    refuse_parse("addx6850", "NaN", false)?
+    refuse_parse("addx6851", "-Inf", false)?
+    refuse_parse("addx6852", "sNaN", false)?
+    refuse_parse("addx6853", "sNaN", false)?
+    refuse_parse("addx6854", "sNaN", false)?
+    refuse_parse("addx6855", "sNaN", false)?
+    refuse_parse("addx6856", "sNaN", false)?
+    refuse_parse("addx6857", "sNaN", false)?
+    refuse_parse("addx6858", "Inf", false)?
+    refuse_parse("addx6859", "NaN", false)?
+    refuse_parse("addx6861", "NaN1", false)?
+    refuse_parse("addx6862", "+NaN2", false)?
+    refuse_parse("addx6863", "NaN3", false)?
+    refuse_parse("addx6864", "NaN4", false)?
+    refuse_parse("addx6865", "NaN5", false)?
+    refuse_parse("addx6866", "-Inf", false)?
+    refuse_parse("addx6867", "NaN8", false)?
+    refuse_parse("addx6868", "NaN9", false)?
+    refuse_parse("addx6869", "Inf", false)?
+    refuse_parse("addx6871", "sNaN11", false)?
+    refuse_parse("addx6872", "sNaN12", false)?
+    refuse_parse("addx6873", "sNaN13", false)?
+    refuse_parse("addx6874", "sNaN14", false)?
+    refuse_parse("addx6875", "sNaN15", false)?
+    refuse_parse("addx6876", "NaN16", false)?
+    refuse_parse("addx6877", "-Inf", false)?
+    refuse_parse("addx6878", "sNaN21", false)?
+    refuse_parse("addx6879", "sNaN22", false)?
+    refuse_parse("addx6880", "Inf", false)?
+    refuse_parse("addx6881", "+NaN25", false)?
+    refuse_parse("addx6882", "-NaN26", false)?
+    refuse_parse("addx6883", "-sNaN27", false)?
+    refuse_parse("addx6884", "-NaN30", false)?
+    refuse_parse("addx6885", "-sNaN31", false)?
+    refuse_parse("addx6571", "1E-383", true)?
+    refuse_parse("addx6572", "1E-384", true)?
+    refuse_parse("addx6573", "1E-383", true)?
+    refuse_parse("addx6574", "1E-383", true)?
+    refuse_parse("addx6575", "1E-383", true)?
+    refuse_parse("addx6576", "1E-383", true)?
+    refuse_parse("addx6577", "1E-383", true)?
+    refuse_parse("addx6578", "1E-383", true)?
+    refuse_parse("addx6579", "1E-383", true)?
+    refuse_parse("addx6580", "1E-383", true)?
+    refuse_parse("addx6973", "9.999999999999999E+384", true)?
+    refuse_parse("addx6974", "9999999999999999E+369", true)?
+    refuse_parse("addx6975", "9999999999999999E+369", true)?
+    refuse_parse("addx6976", "9999999999999999E+369", true)?
+    refuse_parse("addx6977", "9999999999999999E+369", true)?
+    refuse_parse("addx6978", "9999999999999999E+369", true)?
+    refuse_parse("addx6979", "9999999999999999E+369", true)?
+    refuse_parse("addx6980", "9999999999999999E+369", true)?
+    refuse_parse("addx6981", "9999999999999999E+369", true)?
+    refuse_parse("addx6982", "9999999999999999E+369", true)?
+    refuse_parse("addx6983", "9999999999999999E+369", true)?
+    refuse_parse("addx6984", "9999999999999999E+369", true)?
+    refuse_parse("addx6986", "-9.999999999999999E+384", true)?
+    refuse_parse("addx6987", "-9999999999999999E+369", true)?
+    refuse_parse("addx6988", "-9999999999999999E+369", true)?
+    refuse_parse("addx6989", "-9999999999999999E+369", true)?
+    refuse_parse("addx6990", "-9999999999999999E+369", true)?
+    refuse_parse("addx6991", "-9999999999999999E+369", true)?
+    refuse_parse("addx6992", "-9999999999999999E+369", true)?
+    refuse_parse("addx6993", "-9999999999999999E+369", true)?
+    refuse_parse("addx6994", "-9999999999999999E+369", true)?
+    refuse_parse("addx6995", "-9999999999999999E+369", true)?
+    refuse_parse("addx6996", "-9999999999999999E+369", true)?
+    refuse_parse("addx6997", "-9999999999999999E+369", true)?
+    refuse_parse("addx61100", "-1e-383", true)?
+    refuse_parse("addx61101", "-1e-383", true)?
+    refuse_parse("addx61103", "-1e-383", true)?
+    refuse_parse("addx61104", "-1e-383", true)?
+    refuse_parse("addx61105", "-1e-383", true)?
+    refuse_parse("addx61106", "-1e-383", true)?
+    refuse_parse("addx61107", "-1e-383", true)?
+    refuse_parse("addx61108", "-1e-383", true)?
+    refuse_parse("addx61109", "-1e-383", true)?
+    refuse_parse("addx61110", "+1e-383", true)?
+    refuse_parse("addx61111", "+1e-383", true)?
+    refuse_parse("addx61113", "+1e-383", true)?
+    refuse_parse("addx61114", "+1e-383", true)?
+    refuse_parse("addx61115", "+1e-383", true)?
+    refuse_parse("addx61116", "+1e-383", true)?
+    refuse_parse("addx61117", "+1e-383", true)?
+    refuse_parse("addx61118", "+1e-383", true)?
+    refuse_parse("addx61119", "+1e-383", true)?
+    refuse_parse("addx61504", "0E-400", true)?
+    refuse_parse("addx61505", "-0E-400", true)?
+    refuse_parse("addx61506", "0E-400", true)?
+    refuse_parse("addx61507", "-0E-400", true)?
+    refuse_parse("addx61511", "1E-401", true)?
+    refuse_parse("addx61512", "-1E-401", true)?
+    refuse_parse("addx61513", "1E-401", true)?
+    refuse_parse("addx61514", "-1E-401", true)?
+    refuse_parse("addx61515", "1E-401", true)?
+    refuse_parse("addx61516", "-1E-401", true)?
+    refuse_parse("addx61517", "1E-401", true)?
+    refuse_parse("addx61518", "-1E-401", true)?
+    refuse_parse("addx61524", "0E-400", true)?
+    refuse_parse("addx61525", "-0E-400", true)?
+    refuse_parse("addx61526", "0E-400", true)?
+    refuse_parse("addx61527", "-0E-400", true)?
+    refuse_parse("addx61531", "1E-401", true)?
+    refuse_parse("addx61532", "-1E-401", true)?
+    refuse_parse("addx61533", "1E-401", true)?
+    refuse_parse("addx61534", "-1E-401", true)?
+    refuse_parse("addx61535", "1E-401", true)?
+    refuse_parse("addx61536", "-1E-401", true)?
+    refuse_parse("addx61537", "1E-401", true)?
+    refuse_parse("addx61538", "-1E-401", true)?
+    refuse_parse("addx61544", "0E-400", true)?
+    refuse_parse("addx61545", "-0E-400", true)?
+    refuse_parse("addx61546", "0E-400", true)?
+    refuse_parse("addx61547", "-0E-400", true)?
+    refuse_parse("addx61551", "1E-401", true)?
+    refuse_parse("addx61552", "-1E-401", true)?
+    refuse_parse("addx61553", "1E-401", true)?
+    refuse_parse("addx61554", "-1E-401", true)?
+    refuse_parse("addx61555", "1E-401", true)?
+    refuse_parse("addx61556", "-1E-401", true)?
+    refuse_parse("addx61557", "1E-401", true)?
+    refuse_parse("addx61558", "-1E-401", true)?
+    refuse_parse("addx61564", "0E-400", true)?
+    refuse_parse("addx61565", "-0E-400", true)?
+    refuse_parse("addx61566", "0E-400", true)?
+    refuse_parse("addx61567", "-0E-400", true)?
+    refuse_parse("addx61571", "1E-401", true)?
+    refuse_parse("addx61572", "-1E-401", true)?
+    refuse_parse("addx61573", "1E-401", true)?
+    refuse_parse("addx61574", "-1E-401", true)?
+    refuse_parse("addx61575", "1E-401", true)?
+    refuse_parse("addx61576", "-1E-401", true)?
+    refuse_parse("addx61577", "1E-401", true)?
+    refuse_parse("addx61578", "-1E-401", true)?
+    refuse_parse("addx61584", "0E-400", true)?
+    refuse_parse("addx61585", "-0E-400", true)?
+    refuse_parse("addx61586", "0E-400", true)?
+    refuse_parse("addx61587", "-0E-400", true)?
+    refuse_parse("addx61591", "1E-401", true)?
+    refuse_parse("addx61592", "-1E-401", true)?
+    refuse_parse("addx61593", "1E-401", true)?
+    refuse_parse("addx61594", "-1E-401", true)?
+    refuse_parse("addx61595", "1E-401", true)?
+    refuse_parse("addx61596", "-1E-401", true)?
+    refuse_parse("addx61597", "1E-401", true)?
+    refuse_parse("addx61598", "-1E-401", true)?
+    refuse_parse("addx61604", "0E-400", true)?
+    refuse_parse("addx61605", "-0E-400", true)?
+    refuse_parse("addx61606", "0E-400", true)?
+    refuse_parse("addx61607", "-0E-400", true)?
+    refuse_parse("addx61611", "1E-401", true)?
+    refuse_parse("addx61612", "-1E-401", true)?
+    refuse_parse("addx61613", "1E-401", true)?
+    refuse_parse("addx61614", "-1E-401", true)?
+    refuse_parse("addx61615", "1E-401", true)?
+    refuse_parse("addx61616", "-1E-401", true)?
+    refuse_parse("addx61617", "1E-401", true)?
+    refuse_parse("addx61618", "-1E-401", true)?
+    refuse_parse("addx61624", "0E-400", true)?
+    refuse_parse("addx61625", "-0E-400", true)?
+    refuse_parse("addx61626", "0E-400", true)?
+    refuse_parse("addx61627", "-0E-400", true)?
+    refuse_parse("addx61631", "1E-401", true)?
+    refuse_parse("addx61632", "-1E-401", true)?
+    refuse_parse("addx61633", "1E-401", true)?
+    refuse_parse("addx61634", "-1E-401", true)?
+    refuse_parse("addx61635", "1E-401", true)?
+    refuse_parse("addx61636", "-1E-401", true)?
+    refuse_parse("addx61637", "1E-401", true)?
+    refuse_parse("addx61638", "-1E-401", true)?
+    refuse_parse("addx62100", "sNaN123456789", false)?
+    refuse_parse("addx62101", "-sNaN123456789", false)?
+    refuse_parse("addx62102", "NaN123456789", false)?
+    refuse_parse("addx62103", "-NaN123456789", false)?
+    refuse_parse("addx9990", "#", false)?
+    refuse_parse("addx9991", "#", false)?
+    Ok(())
+}
+
+@test
+pub fn dectest_parse_refused_subtract() -> Result[(), String] {
+    refuse_parse("subx411", "-5E100", true)?
+    refuse_parse("subx441", "-5E100", true)?
+    refuse_parse("subx710", "1E+999999999", true)?
+    refuse_parse("subx711", "9E+999999999", true)?
+    refuse_parse("subx712", "1E+999999999", true)?
+    refuse_parse("subx713", "9E+999999999", true)?
+    refuse_parse("subx714", "-1.1E-999999999", true)?
+    refuse_parse("subx715", "1E-999999999", true)?
+    refuse_parse("subx716", "-1E+999999999", true)?
+    refuse_parse("subx717", "-9E+999999999", true)?
+    refuse_parse("subx718", "+1.1E-999999999", true)?
+    refuse_parse("subx719", "-1E-999999999", true)?
+    refuse_parse("subx720", "9.999E+999999999", true)?
+    refuse_parse("subx721", "-9.999E+999999999", true)?
+    refuse_parse("subx722", "9.999E+999999999", true)?
+    refuse_parse("subx723", "-9.999E+999999999", true)?
+    refuse_parse("subx724", "9.999E+999999999", true)?
+    refuse_parse("subx725", "-9.999E+999999999", true)?
+    refuse_parse("subx726", "9.999E+999999999", true)?
+    refuse_parse("subx727", "-9.999E+999999999", true)?
+    refuse_parse("subx780", "-Inf", false)?
+    refuse_parse("subx781", "-Inf", false)?
+    refuse_parse("subx782", "-Inf", false)?
+    refuse_parse("subx783", "-Inf", false)?
+    refuse_parse("subx784", "-Inf", false)?
+    refuse_parse("subx785", "-Inf", false)?
+    refuse_parse("subx787", "Inf", false)?
+    refuse_parse("subx788", "-Inf", false)?
+    refuse_parse("subx789", "Inf", false)?
+    refuse_parse("subx790", "Inf", false)?
+    refuse_parse("subx791", "Inf", false)?
+    refuse_parse("subx792", "Inf", false)?
+    refuse_parse("subx800", "Inf", false)?
+    refuse_parse("subx801", "Inf", false)?
+    refuse_parse("subx802", "Inf", false)?
+    refuse_parse("subx803", "Inf", false)?
+    refuse_parse("subx804", "Inf", false)?
+    refuse_parse("subx805", "Inf", false)?
+    refuse_parse("subx806", "Inf", false)?
+    refuse_parse("subx807", "Inf", false)?
+    refuse_parse("subx808", "-Inf", false)?
+    refuse_parse("subx809", "-Inf", false)?
+    refuse_parse("subx810", "-Inf", false)?
+    refuse_parse("subx811", "-Inf", false)?
+    refuse_parse("subx812", "-Inf", false)?
+    refuse_parse("subx813", "-Inf", false)?
+    refuse_parse("subx814", "-Inf", false)?
+    refuse_parse("subx815", "Inf", false)?
+    refuse_parse("subx821", "NaN", false)?
+    refuse_parse("subx822", "-NaN", false)?
+    refuse_parse("subx823", "NaN", false)?
+    refuse_parse("subx824", "NaN", false)?
+    refuse_parse("subx825", "NaN", false)?
+    refuse_parse("subx826", "NaN", false)?
+    refuse_parse("subx827", "NaN", false)?
+    refuse_parse("subx828", "NaN", false)?
+    refuse_parse("subx829", "-NaN", false)?
+    refuse_parse("subx830", "-Inf", false)?
+    refuse_parse("subx831", "NaN", false)?
+    refuse_parse("subx832", "NaN", false)?
+    refuse_parse("subx833", "NaN", false)?
+    refuse_parse("subx834", "NaN", false)?
+    refuse_parse("subx835", "NaN", false)?
+    refuse_parse("subx836", "-NaN", false)?
+    refuse_parse("subx837", "Inf", false)?
+    refuse_parse("subx841", "sNaN", false)?
+    refuse_parse("subx842", "-sNaN", false)?
+    refuse_parse("subx843", "sNaN", false)?
+    refuse_parse("subx844", "sNaN", false)?
+    refuse_parse("subx845", "sNaN", false)?
+    refuse_parse("subx846", "sNaN", false)?
+    refuse_parse("subx847", "sNaN", false)?
+    refuse_parse("subx848", "sNaN", false)?
+    refuse_parse("subx849", "sNaN", false)?
+    refuse_parse("subx850", "NaN", false)?
+    refuse_parse("subx851", "-Inf", false)?
+    refuse_parse("subx852", "sNaN", false)?
+    refuse_parse("subx853", "sNaN", false)?
+    refuse_parse("subx854", "sNaN", false)?
+    refuse_parse("subx855", "sNaN", false)?
+    refuse_parse("subx856", "sNaN", false)?
+    refuse_parse("subx857", "sNaN", false)?
+    refuse_parse("subx858", "Inf", false)?
+    refuse_parse("subx859", "NaN", false)?
+    refuse_parse("subx861", "NaN01", false)?
+    refuse_parse("subx862", "-NaN02", false)?
+    refuse_parse("subx863", "NaN03", false)?
+    refuse_parse("subx864", "NaN04", false)?
+    refuse_parse("subx865", "NaN05", false)?
+    refuse_parse("subx866", "-Inf", false)?
+    refuse_parse("subx867", "NaN81", false)?
+    refuse_parse("subx868", "NaN91", false)?
+    refuse_parse("subx869", "Inf", false)?
+    refuse_parse("subx871", "sNaN011", false)?
+    refuse_parse("subx872", "sNaN012", false)?
+    refuse_parse("subx873", "-sNaN013", false)?
+    refuse_parse("subx874", "sNaN014", false)?
+    refuse_parse("subx875", "sNaN015", false)?
+    refuse_parse("subx876", "NaN016", false)?
+    refuse_parse("subx877", "-Inf", false)?
+    refuse_parse("subx878", "sNaN211", false)?
+    refuse_parse("subx879", "-sNaN221", false)?
+    refuse_parse("subx880", "Inf", false)?
+    refuse_parse("subx881", "NaN025", false)?
+    refuse_parse("subx1010", "1.00E-999", true)?
+    refuse_parse("subx1011", "0.1E-999", true)?
+    refuse_parse("subx1012", "0.10E-999", true)?
+    refuse_parse("subx1013", "0.100E-999", true)?
+    refuse_parse("subx1014", "0.01E-999", true)?
+    refuse_parse("subx1015", "0.999E-999", true)?
+    refuse_parse("subx1016", "0.099E-999", true)?
+    refuse_parse("subx1017", "0.009E-999", true)?
+    refuse_parse("subx1018", "0.001E-999", true)?
+    refuse_parse("subx1019", "0.0009E-999", true)?
+    refuse_parse("subx1020", "0.0001E-999", true)?
+    refuse_parse("subx1030", "-1.00E-999", true)?
+    refuse_parse("subx1031", "-0.1E-999", true)?
+    refuse_parse("subx1032", "-0.10E-999", true)?
+    refuse_parse("subx1033", "-0.100E-999", true)?
+    refuse_parse("subx1034", "-0.01E-999", true)?
+    refuse_parse("subx1035", "-0.999E-999", true)?
+    refuse_parse("subx1036", "-0.099E-999", true)?
+    refuse_parse("subx1037", "-0.009E-999", true)?
+    refuse_parse("subx1038", "-0.001E-999", true)?
+    refuse_parse("subx1039", "-0.0009E-999", true)?
+    refuse_parse("subx1040", "-0.0001E-999", true)?
+    refuse_parse("subx1050", "1.00E-999", true)?
+    refuse_parse("subx1051", "0.1E-999", true)?
+    refuse_parse("subx1052", "0.10E-999", true)?
+    refuse_parse("subx1053", "0.100E-999", true)?
+    refuse_parse("subx1054", "0.01E-999", true)?
+    refuse_parse("subx1055", "0.999E-999", true)?
+    refuse_parse("subx1056", "0.099E-999", true)?
+    refuse_parse("subx1057", "0.009E-999", true)?
+    refuse_parse("subx1058", "0.001E-999", true)?
+    refuse_parse("subx1059", "0.0009E-999", true)?
+    refuse_parse("subx1060", "0.0001E-999", true)?
+    refuse_parse("subx1101", "1.52444E-80", true)?
+    refuse_parse("subx1102", "1.52445E-80", true)?
+    refuse_parse("subx1103", "1.52446E-80", true)?
+    refuse_parse("subx1104", "1.52444E-80", true)?
+    refuse_parse("subx1105", "1.52445E-80", true)?
+    refuse_parse("subx1106", "1.52446E-80", true)?
+    refuse_parse("subx1111", "1.2345678E-80", true)?
+    refuse_parse("subx1112", "1.2345678E-80", true)?
+    refuse_parse("subx1113", "1.2345678E-80", true)?
+    refuse_parse("subx1114", "1.2345678E-80", true)?
+    refuse_parse("subx1115", "1.2345678E-80", true)?
+    refuse_parse("subx1116", "1.2345678E-80", true)?
+    refuse_parse("subx1117", "1.2345678E-80", true)?
+    refuse_parse("subx1118", "1.2345678E-80", true)?
+    refuse_parse("subx9990", "#", false)?
+    refuse_parse("subx9991", "#", false)?
+    Ok(())
+}
+
+@test
+pub fn dectest_parse_refused_multiply() -> Result[(), String] {
+    refuse_parse("mulx170", "9e999999999", true)?
+    refuse_parse("mulx171", "9.9e999999999", true)?
+    refuse_parse("mulx172", "9.99e999999999", true)?
+    refuse_parse("mulx173", "9e999999999", true)?
+    refuse_parse("mulx174", "9.9e999999999", true)?
+    refuse_parse("mulx176", "9.99e999999999", true)?
+    refuse_parse("mulx177", "9.99999999e999999999", true)?
+    refuse_parse("mulx178", "9.99999999e999999999", true)?
+    refuse_parse("mulx180", "9e-999999998", true)?
+    refuse_parse("mulx181", "99e-999999998", true)?
+    refuse_parse("mulx182", "999e-999999998", true)?
+    refuse_parse("mulx183", "9e-999999998", true)?
+    refuse_parse("mulx184", "99e-999999998", true)?
+    refuse_parse("mulx185", "999e-999999998", true)?
+    refuse_parse("mulx186", "999e-999999997", true)?
+    refuse_parse("mulx187", "9999e-999999997", true)?
+    refuse_parse("mulx188", "99999e-999999997", true)?
+    refuse_parse("mulx190", "9e-999999998", true)?
+    refuse_parse("mulx191", "99e-999999998", true)?
+    refuse_parse("mulx192", "999e-999999998", true)?
+    refuse_parse("mulx193", "9e-999999998", true)?
+    refuse_parse("mulx194", "99e-999999998", true)?
+    refuse_parse("mulx195", "999e-999999998", true)?
+    refuse_parse("mulx196", "1e-599999999", true)?
+    refuse_parse("mulx197", "1e-600000000", true)?
+    refuse_parse("mulx198", "1.2e-599999999", true)?
+    refuse_parse("mulx199", "1.2e-600000000", true)?
+    refuse_parse("mulx201", "1e599999999", true)?
+    refuse_parse("mulx202", "1e600000000", true)?
+    refuse_parse("mulx203", "1.2e599999999", true)?
+    refuse_parse("mulx204", "1.2e600000000", true)?
+    refuse_parse(
+        "mulx330",
+        "1.105170918075647624811707826490246514675628614562883537345747603",
+        true,
+    )?
+    refuse_parse("mulx331", "0.8958341352965282506768545828765117803873717284891040428", true)?
+    refuse_parse("mulx504", "0E-60", true)?
+    refuse_parse("mulx505", "100E+60", true)?
+    refuse_parse("mulx580", "Inf", false)?
+    refuse_parse("mulx581", "Inf", false)?
+    refuse_parse("mulx582", "Inf", false)?
+    refuse_parse("mulx583", "Inf", false)?
+    refuse_parse("mulx584", "Inf", false)?
+    refuse_parse("mulx585", "Inf", false)?
+    refuse_parse("mulx586", "Inf", false)?
+    refuse_parse("mulx587", "Inf", false)?
+    refuse_parse("mulx588", "Inf", false)?
+    refuse_parse("mulx589", "-Inf", false)?
+    refuse_parse("mulx590", "Inf", false)?
+    refuse_parse("mulx591", "Inf", false)?
+    refuse_parse("mulx592", "Inf", false)?
+    refuse_parse("mulx593", "Inf", false)?
+    refuse_parse("mulx594", "Inf", false)?
+    refuse_parse("mulx595", "Inf", false)?
+    refuse_parse("mulx600", "-Inf", false)?
+    refuse_parse("mulx601", "-Inf", false)?
+    refuse_parse("mulx602", "-Inf", false)?
+    refuse_parse("mulx603", "-Inf", false)?
+    refuse_parse("mulx604", "-Inf", false)?
+    refuse_parse("mulx605", "-Inf", false)?
+    refuse_parse("mulx606", "-Inf", false)?
+    refuse_parse("mulx607", "-Inf", false)?
+    refuse_parse("mulx608", "Inf", false)?
+    refuse_parse("mulx609", "-Inf", false)?
+    refuse_parse("mulx610", "-Inf", false)?
+    refuse_parse("mulx611", "-Inf", false)?
+    refuse_parse("mulx612", "-Inf", false)?
+    refuse_parse("mulx613", "-Inf", false)?
+    refuse_parse("mulx614", "-Inf", false)?
+    refuse_parse("mulx615", "Inf", false)?
+    refuse_parse("mulx621", "NaN", false)?
+    refuse_parse("mulx622", "NaN", false)?
+    refuse_parse("mulx623", "NaN", false)?
+    refuse_parse("mulx624", "NaN", false)?
+    refuse_parse("mulx625", "NaN", false)?
+    refuse_parse("mulx626", "NaN", false)?
+    refuse_parse("mulx627", "NaN", false)?
+    refuse_parse("mulx628", "NaN", false)?
+    refuse_parse("mulx629", "NaN", false)?
+    refuse_parse("mulx630", "-Inf", false)?
+    refuse_parse("mulx631", "NaN", false)?
+    refuse_parse("mulx632", "NaN", false)?
+    refuse_parse("mulx633", "NaN", false)?
+    refuse_parse("mulx634", "NaN", false)?
+    refuse_parse("mulx635", "NaN", false)?
+    refuse_parse("mulx636", "NaN", false)?
+    refuse_parse("mulx637", "Inf", false)?
+    refuse_parse("mulx641", "sNaN", false)?
+    refuse_parse("mulx642", "sNaN", false)?
+    refuse_parse("mulx643", "sNaN", false)?
+    refuse_parse("mulx644", "sNaN", false)?
+    refuse_parse("mulx645", "sNaN", false)?
+    refuse_parse("mulx646", "sNaN", false)?
+    refuse_parse("mulx647", "sNaN", false)?
+    refuse_parse("mulx648", "sNaN", false)?
+    refuse_parse("mulx649", "sNaN", false)?
+    refuse_parse("mulx650", "NaN", false)?
+    refuse_parse("mulx651", "-Inf", false)?
+    refuse_parse("mulx652", "sNaN", false)?
+    refuse_parse("mulx653", "sNaN", false)?
+    refuse_parse("mulx654", "sNaN", false)?
+    refuse_parse("mulx655", "sNaN", false)?
+    refuse_parse("mulx656", "sNaN", false)?
+    refuse_parse("mulx657", "sNaN", false)?
+    refuse_parse("mulx658", "Inf", false)?
+    refuse_parse("mulx659", "NaN", false)?
+    refuse_parse("mulx661", "NaN9", false)?
+    refuse_parse("mulx662", "NaN8", false)?
+    refuse_parse("mulx663", "NaN71", false)?
+    refuse_parse("mulx664", "NaN6", false)?
+    refuse_parse("mulx665", "-Inf", false)?
+    refuse_parse("mulx666", "NaN33", false)?
+    refuse_parse("mulx667", "Inf", false)?
+    refuse_parse("mulx671", "sNaN99", false)?
+    refuse_parse("mulx672", "sNaN98", false)?
+    refuse_parse("mulx673", "sNaN97", false)?
+    refuse_parse("mulx674", "sNaN16", false)?
+    refuse_parse("mulx675", "NaN95", false)?
+    refuse_parse("mulx676", "-Inf", false)?
+    refuse_parse("mulx677", "sNaN91", false)?
+    refuse_parse("mulx678", "Inf", false)?
+    refuse_parse("mulx679", "NaN", false)?
+    refuse_parse("mulx681", "-NaN9", false)?
+    refuse_parse("mulx682", "-NaN8", false)?
+    refuse_parse("mulx683", "-NaN71", false)?
+    refuse_parse("mulx684", "-NaN6", false)?
+    refuse_parse("mulx685", "-Inf", false)?
+    refuse_parse("mulx686", "-NaN33", false)?
+    refuse_parse("mulx687", "Inf", false)?
+    refuse_parse("mulx691", "-sNaN99", false)?
+    refuse_parse("mulx692", "-sNaN98", false)?
+    refuse_parse("mulx693", "-sNaN97", false)?
+    refuse_parse("mulx694", "-sNaN16", false)?
+    refuse_parse("mulx695", "-NaN95", false)?
+    refuse_parse("mulx696", "-Inf", false)?
+    refuse_parse("mulx697", "-sNaN91", false)?
+    refuse_parse("mulx698", "Inf", false)?
+    refuse_parse("mulx699", "-NaN", false)?
+    refuse_parse("mulx701", "-NaN", false)?
+    refuse_parse("mulx702", "-NaN", false)?
+    refuse_parse("mulx703", "-NaN", false)?
+    refuse_parse("mulx704", "-NaN", false)?
+    refuse_parse("mulx705", "-Inf", false)?
+    refuse_parse("mulx706", "-NaN", false)?
+    refuse_parse("mulx707", "Inf", false)?
+    refuse_parse("mulx711", "-sNaN", false)?
+    refuse_parse("mulx712", "-sNaN", false)?
+    refuse_parse("mulx713", "-sNaN00", false)?
+    refuse_parse("mulx714", "-sNaN", false)?
+    refuse_parse("mulx715", "-NaN", false)?
+    refuse_parse("mulx716", "-Inf", false)?
+    refuse_parse("mulx717", "-sNaN", false)?
+    refuse_parse("mulx718", "Inf", false)?
+    refuse_parse("mulx719", "-NaN", false)?
+    refuse_parse("mulx730", "9E+999999999", true)?
+    refuse_parse("mulx731", "9E+999999999", true)?
+    refuse_parse("mulx732", "9E-999999999", true)?
+    refuse_parse("mulx733", "9E-999999999", true)?
+    refuse_parse("mulx735", "9E+999999999", true)?
+    refuse_parse("mulx736", "9E+999999999", true)?
+    refuse_parse("mulx737", "9E-999999999", true)?
+    refuse_parse("mulx738", "9E-999999999", true)?
+    refuse_parse("mulx739", "1e-599999999", true)?
+    refuse_parse("mulx740", "1e-599999999", true)?
+    refuse_parse("mulx741", "1e-600000000", true)?
+    refuse_parse("mulx742", "9e-999999998", true)?
+    refuse_parse("mulx743", "9e-999999998", true)?
+    refuse_parse("mulx744", "9e-999999998", true)?
+    refuse_parse("mulx745", "1e599999999", true)?
+    refuse_parse("mulx746", "1e599999999", true)?
+    refuse_parse("mulx747", "1e600000000", true)?
+    refuse_parse("mulx748", "9e999999998", true)?
+    refuse_parse("mulx749", "9e999999998", true)?
+    refuse_parse("mulx750", "9e999999998", true)?
+    refuse_parse("mulx751", "1e+777777777", true)?
+    refuse_parse("mulx752", "1e+777777777", true)?
+    refuse_parse("mulx753", "-1e+777777777", true)?
+    refuse_parse("mulx754", "-1e+777777777", true)?
+    refuse_parse("mulx755", "1e-777777777", true)?
+    refuse_parse("mulx756", "1e-777777777", true)?
+    refuse_parse("mulx757", "-1e-777777777", true)?
+    refuse_parse("mulx758", "-1e-777777777", true)?
+    refuse_parse("mulx760", "1e-600000000", true)?
+    refuse_parse("mulx761", "1e-600000000", true)?
+    refuse_parse("mulx762", "1e-600000000", true)?
+    refuse_parse("mulx763", "1e-600000000", true)?
+    refuse_parse("mulx764", "1e-600000000", true)?
+    refuse_parse("mulx765", "1e-600000000", true)?
+    refuse_parse("mulx766", "1e-600000000", true)?
+    refuse_parse("mulx767", "1e-600000000", true)?
+    refuse_parse("mulx768", "1e-600000000", true)?
+    refuse_parse("mulx769", "1e-600000000", true)?
+    refuse_parse("mulx770", "1e+600000000", true)?
+    refuse_parse("mulx771", "1e+600000000", true)?
+    refuse_parse("mulx772", "1e+600000000", true)?
+    refuse_parse("mulx773", "1e+600000000", true)?
+    refuse_parse("mulx774", "1e+600000000", true)?
+    refuse_parse("mulx775", "1e+600000000", true)?
+    refuse_parse("mulx776", "1e+600000000", true)?
+    refuse_parse("mulx777", "1e+600000000", true)?
+    refuse_parse("mulx778", "1e+600000000", true)?
+    refuse_parse("mulx779", "1e+600000000", true)?
+    refuse_parse("mulx780", "1e-600000000", true)?
+    refuse_parse("mulx781", "1e-600000000", true)?
+    refuse_parse("mulx782", "1e-600000000", true)?
+    refuse_parse("mulx783", "1e-600000000", true)?
+    refuse_parse("mulx784", "1e-600000000", true)?
+    refuse_parse("mulx785", "1e-600000000", true)?
+    refuse_parse("mulx786", "1e-600000000", true)?
+    refuse_parse("mulx787", "1e-600000000", true)?
+    refuse_parse("mulx788", "1e-600000000", true)?
+    refuse_parse("mulx789", "1e-600000000", true)?
+    refuse_parse("mulx790", "1e-600000000", true)?
+    refuse_parse("mulx791", "1e-600000000", true)?
+    refuse_parse("mulx792", "1e-600000000", true)?
+    refuse_parse("mulx793", "1e-600000000", true)?
+    refuse_parse("mulx794", "1e-600000000", true)?
+    refuse_parse("mulx795", "1e-600000000", true)?
+    refuse_parse("mulx796", "1e-999999999", true)?
+    refuse_parse("mulx797", "1e-999999999", true)?
+    refuse_parse("mulx798", "1e-999999999", true)?
+    refuse_parse("mulx799", "1e-600000000", true)?
+    refuse_parse("mulx800", "1e-600000000", true)?
+    refuse_parse("mulx801", "1.0000E-999", true)?
+    refuse_parse("mulx802", "1.000E-999", true)?
+    refuse_parse("mulx803", "1.00E-999", true)?
+    refuse_parse("mulx804", "1.0E-999", true)?
+    refuse_parse("mulx805", "1.0E-999", true)?
+    refuse_parse("mulx806", "1.3E-999", true)?
+    refuse_parse("mulx807", "1.5E-999", true)?
+    refuse_parse("mulx808", "1.7E-999", true)?
+    refuse_parse("mulx809", "2.3E-999", true)?
+    refuse_parse("mulx810", "2.5E-999", true)?
+    refuse_parse("mulx811", "2.7E-999", true)?
+    refuse_parse("mulx812", "1.49E-999", true)?
+    refuse_parse("mulx813", "1.50E-999", true)?
+    refuse_parse("mulx814", "1.51E-999", true)?
+    refuse_parse("mulx815", "2.49E-999", true)?
+    refuse_parse("mulx816", "2.50E-999", true)?
+    refuse_parse("mulx817", "2.51E-999", true)?
+    refuse_parse("mulx818", "1E-999", true)?
+    refuse_parse("mulx819", "3E-999", true)?
+    refuse_parse("mulx820", "5E-999", true)?
+    refuse_parse("mulx821", "7E-999", true)?
+    refuse_parse("mulx822", "9E-999", true)?
+    refuse_parse("mulx823", "9.9E-999", true)?
+    refuse_parse("mulx824", "1E-999", true)?
+    refuse_parse("mulx825", "3E-999", true)?
+    refuse_parse("mulx826", "-5E-999", true)?
+    refuse_parse("mulx827", "7E-999", true)?
+    refuse_parse("mulx828", "-9E-999", true)?
+    refuse_parse("mulx829", "9.9E-999", true)?
+    refuse_parse("mulx830", "3.0E-999", true)?
+    refuse_parse("mulx831", "1.0E-501", true)?
+    refuse_parse("mulx832", "2.0E-501", true)?
+    refuse_parse("mulx833", "4.0E-501", true)?
+    refuse_parse("mulx834", "10.0E-501", true)?
+    refuse_parse("mulx835", "30.0E-501", true)?
+    refuse_parse("mulx836", "40.0E-501", true)?
+    refuse_parse("mulx840", "1E-502", true)?
+    refuse_parse("mulx841", "1E-501", true)?
+    refuse_parse("mulx842", "2E-501", true)?
+    refuse_parse("mulx843", "4E-501", true)?
+    refuse_parse("mulx844", "10E-501", true)?
+    refuse_parse("mulx845", "30E-501", true)?
+    refuse_parse("mulx846", "40E-501", true)?
+    refuse_parse("mulx850", "1E-670", true)?
+    refuse_parse("mulx851", "1E-668", true)?
+    refuse_parse("mulx852", "4E-668", true)?
+    refuse_parse("mulx853", "9E-668", true)?
+    refuse_parse("mulx854", "16E-668", true)?
+    refuse_parse("mulx855", "25E-668", true)?
+    refuse_parse("mulx856", "10E-668", true)?
+    refuse_parse("mulx860", "6636851557994578716E-520", true)?
+    refuse_parse("mulx870", "9.999E+999999999", true)?
+    refuse_parse("mulx871", "-9.999E+999999999", true)?
+    refuse_parse("mulx872", "9.999E+999999999", true)?
+    refuse_parse("mulx873", "-9.999E+999999999", true)?
+    refuse_parse("mulx881", "1.2347E-40", true)?
+    refuse_parse("mulx882", "1.234E-40", true)?
+    refuse_parse("mulx883", "1.23E-40", true)?
+    refuse_parse("mulx884", "1.2E-40", true)?
+    refuse_parse("mulx885", "1.2E-40", true)?
+    refuse_parse("mulx886", "1.2E-40", true)?
+    refuse_parse("mulx887", "1.2E-40", true)?
+    refuse_parse("mulx888", "1.3E-40", true)?
+    refuse_parse("mulx889", "1.3E-40", true)?
+    refuse_parse("mulx890", "1.3E-41", true)?
+    refuse_parse("mulx891", "1.2345E-39", true)?
+    refuse_parse("mulx892", "1.23456E-39", true)?
+    refuse_parse("mulx893", "1.2345E-40", true)?
+    refuse_parse("mulx894", "1.23456E-40", true)?
+    refuse_parse("mulx895", "1.2345E-41", true)?
+    refuse_parse("mulx896", "1.23456E-41", true)?
+    refuse_parse("mulx900", "0.3000000000E-191", true)?
+    refuse_parse("mulx901", "0.3000000001E-191", true)?
+    refuse_parse("mulx902", "9.999999999999999E-383", true)?
+    refuse_parse("mulx903", "9.999999999999999E-383", true)?
+    refuse_parse("mulx904", "9.999999999999999E-383", true)?
+    refuse_parse("mulx905", "9.999999999999999E-383", true)?
+    refuse_parse("mulx906", "9.999999999999999E-383", true)?
+    refuse_parse("mulx908", "9.999999999999999E-383", true)?
+    refuse_parse("mulx909", "9.999999999999999E-383", true)?
+    refuse_parse("mulx910", "9.999999999999999E-383", true)?
+    refuse_parse("mulx911", "9.999999999999999E-383", true)?
+    refuse_parse("mulx1010", "-sNaN1234567890", false)?
+    refuse_parse("mulx990", "#", false)?
+    refuse_parse("mulx991", "#", false)?
+    Ok(())
+}
+
+@test
+pub fn dectest_parse_refused_divide() -> Result[(), String] {
+    refuse_parse("divx094", "0.0000E-50", true)?
+    refuse_parse("divx270", "1e999999999", true)?
+    refuse_parse("divx271", "0.9e999999999", true)?
+    refuse_parse("divx272", "0.99e999999999", true)?
+    refuse_parse("divx273", "0.999999999e999999999", true)?
+    refuse_parse("divx274", "9e999999999", true)?
+    refuse_parse("divx275", "9.9e999999999", true)?
+    refuse_parse("divx276", "9.99e999999999", true)?
+    refuse_parse("divx277", "9.99999999e999999999", true)?
+    refuse_parse("divx280", "9e-999999999", true)?
+    refuse_parse("divx281", "99e-999999999", true)?
+    refuse_parse("divx282", "999e-999999999", true)?
+    refuse_parse("divx283", "9e-999999998", true)?
+    refuse_parse("divx284", "99e-999999998", true)?
+    refuse_parse("divx285", "999e-999999998", true)?
+    refuse_parse("divx286", "999e-999999997", true)?
+    refuse_parse("divx287", "9999e-999999997", true)?
+    refuse_parse("divx288", "99999e-999999997", true)?
+    refuse_parse("divx322", "700E+77", true)?
+    refuse_parse("divx351", "0E-92", true)?
+    refuse_parse("divx352", "0E-92", true)?
+    refuse_parse("divx353", "0E-92", true)?
+    refuse_parse("divx354", "0E-92", true)?
+    refuse_parse("divx355", "0E-92", true)?
+    refuse_parse("divx356", "0E-92", true)?
+    refuse_parse("divx357", "0E-92", true)?
+    refuse_parse("divx358", "0E-92", true)?
+    refuse_parse("divx359", "0E-92", true)?
+    refuse_parse("divx360", "0E-92", true)?
+    refuse_parse("divx361", "0E-92", true)?
+    refuse_parse("divx362", "0E-92", true)?
+    refuse_parse("divx363", "0E-92", true)?
+    refuse_parse("divx371", "0E-92", true)?
+    refuse_parse("divx372", "0E-92", true)?
+    refuse_parse("divx373", "0E-92", true)?
+    refuse_parse("divx374", "0E-92", true)?
+    refuse_parse("divx375", "0E-92", true)?
+    refuse_parse("divx376", "0E-92", true)?
+    refuse_parse("divx377", "0E-92", true)?
+    refuse_parse("divx425", "1234567896.000000000000000000000000000000000000000009", true)?
+    refuse_parse("divx426", "1234567896.000000000000000000000000000000000000000009", true)?
+    refuse_parse("divx427", "1234567897.900010000000000000000000000000000000000009", true)?
+    refuse_parse("divx428", "1234567897.900010000000000000000000000000000000000009", true)?
+    refuse_parse("divx498", "0E-98", true)?
+    refuse_parse("divx780", "Inf", false)?
+    refuse_parse("divx781", "Inf", false)?
+    refuse_parse("divx782", "Inf", false)?
+    refuse_parse("divx783", "Inf", false)?
+    refuse_parse("divx784", "Inf", false)?
+    refuse_parse("divx785", "Inf", false)?
+    refuse_parse("divx786", "Inf", false)?
+    refuse_parse("divx787", "Inf", false)?
+    refuse_parse("divx788", "Inf", false)?
+    refuse_parse("divx789", "-Inf", false)?
+    refuse_parse("divx790", "Inf", false)?
+    refuse_parse("divx791", "Inf", false)?
+    refuse_parse("divx792", "Inf", false)?
+    refuse_parse("divx793", "Inf", false)?
+    refuse_parse("divx794", "Inf", false)?
+    refuse_parse("divx795", "Inf", false)?
+    refuse_parse("divx800", "-Inf", false)?
+    refuse_parse("divx801", "-Inf", false)?
+    refuse_parse("divx802", "-Inf", false)?
+    refuse_parse("divx803", "-Inf", false)?
+    refuse_parse("divx804", "-Inf", false)?
+    refuse_parse("divx805", "-Inf", false)?
+    refuse_parse("divx806", "-Inf", false)?
+    refuse_parse("divx807", "-Inf", false)?
+    refuse_parse("divx808", "Inf", false)?
+    refuse_parse("divx809", "-Inf", false)?
+    refuse_parse("divx810", "-Inf", false)?
+    refuse_parse("divx811", "-Inf", false)?
+    refuse_parse("divx812", "-Inf", false)?
+    refuse_parse("divx813", "-Inf", false)?
+    refuse_parse("divx814", "-Inf", false)?
+    refuse_parse("divx815", "Inf", false)?
+    refuse_parse("divx821", "NaN", false)?
+    refuse_parse("divx822", "NaN", false)?
+    refuse_parse("divx823", "NaN", false)?
+    refuse_parse("divx824", "NaN", false)?
+    refuse_parse("divx825", "NaN", false)?
+    refuse_parse("divx826", "NaN", false)?
+    refuse_parse("divx827", "NaN", false)?
+    refuse_parse("divx828", "NaN", false)?
+    refuse_parse("divx829", "NaN", false)?
+    refuse_parse("divx830", "-Inf", false)?
+    refuse_parse("divx831", "NaN", false)?
+    refuse_parse("divx832", "NaN", false)?
+    refuse_parse("divx833", "NaN", false)?
+    refuse_parse("divx834", "NaN", false)?
+    refuse_parse("divx835", "NaN", false)?
+    refuse_parse("divx836", "NaN", false)?
+    refuse_parse("divx837", "Inf", false)?
+    refuse_parse("divx841", "sNaN", false)?
+    refuse_parse("divx842", "sNaN", false)?
+    refuse_parse("divx843", "sNaN", false)?
+    refuse_parse("divx844", "sNaN", false)?
+    refuse_parse("divx845", "sNaN", false)?
+    refuse_parse("divx846", "sNaN", false)?
+    refuse_parse("divx847", "sNaN", false)?
+    refuse_parse("divx848", "sNaN", false)?
+    refuse_parse("divx849", "sNaN", false)?
+    refuse_parse("divx850", "NaN", false)?
+    refuse_parse("divx851", "-Inf", false)?
+    refuse_parse("divx852", "sNaN", false)?
+    refuse_parse("divx853", "sNaN", false)?
+    refuse_parse("divx854", "sNaN", false)?
+    refuse_parse("divx855", "sNaN", false)?
+    refuse_parse("divx856", "sNaN", false)?
+    refuse_parse("divx857", "sNaN", false)?
+    refuse_parse("divx858", "Inf", false)?
+    refuse_parse("divx859", "NaN", false)?
+    refuse_parse("divx861", "NaN9", false)?
+    refuse_parse("divx862", "NaN8", false)?
+    refuse_parse("divx863", "NaN7", false)?
+    refuse_parse("divx864", "NaN6", false)?
+    refuse_parse("divx865", "-Inf", false)?
+    refuse_parse("divx866", "NaN3", false)?
+    refuse_parse("divx867", "Inf", false)?
+    refuse_parse("divx871", "sNaN99", false)?
+    refuse_parse("divx872", "sNaN98", false)?
+    refuse_parse("divx873", "sNaN97", false)?
+    refuse_parse("divx874", "sNaN96", false)?
+    refuse_parse("divx875", "NaN95", false)?
+    refuse_parse("divx876", "-Inf", false)?
+    refuse_parse("divx877", "sNaN91", false)?
+    refuse_parse("divx878", "Inf", false)?
+    refuse_parse("divx879", "NaN", false)?
+    refuse_parse("divx881", "-NaN9", false)?
+    refuse_parse("divx882", "-NaN8", false)?
+    refuse_parse("divx883", "-NaN7", false)?
+    refuse_parse("divx884", "-NaN6", false)?
+    refuse_parse("divx885", "-Inf", false)?
+    refuse_parse("divx886", "-NaN3", false)?
+    refuse_parse("divx887", "Inf", false)?
+    refuse_parse("divx891", "-sNaN99", false)?
+    refuse_parse("divx892", "-sNaN98", false)?
+    refuse_parse("divx893", "-sNaN97", false)?
+    refuse_parse("divx894", "-sNaN96", false)?
+    refuse_parse("divx895", "-NaN95", false)?
+    refuse_parse("divx896", "-Inf", false)?
+    refuse_parse("divx897", "-sNaN91", false)?
+    refuse_parse("divx898", "Inf", false)?
+    refuse_parse("divx899", "-NaN", false)?
+    refuse_parse("divx910", "1E+100", true)?
+    refuse_parse("divx911", "1E+1000", true)?
+    refuse_parse("divx927", "-1E+100", true)?
+    refuse_parse("divx928", "-1E+1000", true)?
+    refuse_parse("divx937", "1E+100", true)?
+    refuse_parse("divx938", "1E+1000", true)?
+    refuse_parse("divx947", "-1E+100", true)?
+    refuse_parse("divx948", "-1E+1000", true)?
+    refuse_parse("divx951", "9E+999999999", true)?
+    refuse_parse("divx952", "9E+999999999", true)?
+    refuse_parse("divx953", "9E-999999999", true)?
+    refuse_parse("divx954", "9E+999999999", true)?
+    refuse_parse("divx955", "9E+999999999", true)?
+    refuse_parse("divx956", "7E+999999999", true)?
+    refuse_parse("divx957", "9E+999999999", true)?
+    refuse_parse("divx958", "9E+999999999", true)?
+    refuse_parse("divx959", "9E-999999999", true)?
+    refuse_parse("divx960", "1e-600000000", true)?
+    refuse_parse("divx961", "1e-600000000", true)?
+    refuse_parse("divx962", "1e-600000000", true)?
+    refuse_parse("divx963", "1e-600000000", true)?
+    refuse_parse("divx964", "1e-600000000", true)?
+    refuse_parse("divx965", "1e-600000000", true)?
+    refuse_parse("divx966", "1e-600000000", true)?
+    refuse_parse("divx967", "1e-600000000", true)?
+    refuse_parse("divx968", "1e-600000000", true)?
+    refuse_parse("divx969", "1e-600000000", true)?
+    refuse_parse("divx970", "1e+600000000", true)?
+    refuse_parse("divx971", "1e+600000000", true)?
+    refuse_parse("divx972", "1e+600000000", true)?
+    refuse_parse("divx973", "1e+600000000", true)?
+    refuse_parse("divx974", "1e+600000000", true)?
+    refuse_parse("divx975", "1e+600000000", true)?
+    refuse_parse("divx976", "1e+600000000", true)?
+    refuse_parse("divx977", "1e+600000000", true)?
+    refuse_parse("divx978", "1e+600000000", true)?
+    refuse_parse("divx979", "1e+600000000", true)?
+    refuse_parse("divx980", "1e-600000000", true)?
+    refuse_parse("divx981", "1e-600000000", true)?
+    refuse_parse("divx982", "-1e-600000000", true)?
+    refuse_parse("divx983", "-1e-600000000", true)?
+    refuse_parse("divx984", "1e+600000000", true)?
+    refuse_parse("divx985", "1e+600000000", true)?
+    refuse_parse("divx986", "-1e+600000000", true)?
+    refuse_parse("divx987", "-1e+600000000", true)?
+    refuse_parse("divx990", "9.999E-999999999", true)?
+    refuse_parse("divx991", "-9.999E-999999999", true)?
+    refuse_parse("divx992", "9.999E+999999999", true)?
+    refuse_parse("divx993", "-9.999E+999999999", true)?
+    refuse_parse("divx1001", "1.52444E-80", true)?
+    refuse_parse("divx1002", "1.52445E-80", true)?
+    refuse_parse("divx1003", "1.52446E-80", true)?
+    refuse_parse("divx1010", "343E6000", true)?
+    refuse_parse("divx1055", "sNaN987654321", false)?
+    refuse_parse("divx9998", "#", false)?
+    refuse_parse("divx9999", "#", false)?
+    Ok(())
+}
+
+@test
+pub fn dectest_parse_refused_quantize() -> Result[(), String] {
+    refuse_parse("quax065", "-Inf", false)?
+    refuse_parse("quax066", "Inf", false)?
+    refuse_parse("quax532", "1.234E+999", true)?
+    refuse_parse("quax533", "1.234E+998", true)?
+    refuse_parse("quax541", "1E+999", true)?
+    refuse_parse("quax542", "1E+1000", true)?
+    refuse_parse("quax543", "1E+999", true)?
+    refuse_parse("quax544", "1E-999", true)?
+    refuse_parse("quax545", "1E-1000", true)?
+    refuse_parse("quax546", "1E-999", true)?
+    refuse_parse("quax547", "1E-1005", true)?
+    refuse_parse("quax548", "1E-1006", true)?
+    refuse_parse("quax549", "1E-1007", true)?
+    refuse_parse("quax550", "1E-998", true)?
+    refuse_parse("quax551", "1E-999", true)?
+    refuse_parse("quax552", "1E-1000", true)?
+    refuse_parse("quax553", "1E-999", true)?
+    refuse_parse("quax554", "1E-999", true)?
+    refuse_parse("quax555", "1.666666E-999", true)?
+    refuse_parse("quax556", "1.666666E-1000", true)?
+    refuse_parse("quax557", "1.666666E-1001", true)?
+    refuse_parse("quax558", "1.666666E-1002", true)?
+    refuse_parse("quax559", "1.666666E-1003", true)?
+    refuse_parse("quax560", "1.666666E-1004", true)?
+    refuse_parse("quax561", "1.666666E-1005", true)?
+    refuse_parse("quax562", "1.666666E-1006", true)?
+    refuse_parse("quax563", "1.666666E-1007", true)?
+    refuse_parse("quax580", "Inf", false)?
+    refuse_parse("quax581", "Inf", false)?
+    refuse_parse("quax582", "Inf", false)?
+    refuse_parse("quax583", "Inf", false)?
+    refuse_parse("quax584", "Inf", false)?
+    refuse_parse("quax585", "Inf", false)?
+    refuse_parse("quax586", "Inf", false)?
+    refuse_parse("quax587", "Inf", false)?
+    refuse_parse("quax588", "-Inf", false)?
+    refuse_parse("quax589", "Inf", false)?
+    refuse_parse("quax590", "Inf", false)?
+    refuse_parse("quax591", "Inf", false)?
+    refuse_parse("quax592", "Inf", false)?
+    refuse_parse("quax593", "Inf", false)?
+    refuse_parse("quax594", "Inf", false)?
+    refuse_parse("quax595", "Inf", false)?
+    refuse_parse("quax600", "-Inf", false)?
+    refuse_parse("quax601", "-Inf", false)?
+    refuse_parse("quax602", "-Inf", false)?
+    refuse_parse("quax603", "-Inf", false)?
+    refuse_parse("quax604", "-Inf", false)?
+    refuse_parse("quax605", "-Inf", false)?
+    refuse_parse("quax606", "-Inf", false)?
+    refuse_parse("quax607", "Inf", false)?
+    refuse_parse("quax608", "-Inf", false)?
+    refuse_parse("quax609", "-Inf", false)?
+    refuse_parse("quax610", "-Inf", false)?
+    refuse_parse("quax611", "-Inf", false)?
+    refuse_parse("quax612", "-Inf", false)?
+    refuse_parse("quax613", "Inf", false)?
+    refuse_parse("quax614", "-Inf", false)?
+    refuse_parse("quax615", "-Inf", false)?
+    refuse_parse("quax621", "NaN", false)?
+    refuse_parse("quax622", "NaN", false)?
+    refuse_parse("quax623", "NaN", false)?
+    refuse_parse("quax624", "NaN", false)?
+    refuse_parse("quax625", "NaN", false)?
+    refuse_parse("quax626", "NaN", false)?
+    refuse_parse("quax627", "NaN", false)?
+    refuse_parse("quax628", "NaN", false)?
+    refuse_parse("quax629", "-Inf", false)?
+    refuse_parse("quax630", "NaN", false)?
+    refuse_parse("quax631", "NaN", false)?
+    refuse_parse("quax632", "NaN", false)?
+    refuse_parse("quax633", "NaN", false)?
+    refuse_parse("quax634", "NaN", false)?
+    refuse_parse("quax635", "Inf", false)?
+    refuse_parse("quax636", "NaN", false)?
+    refuse_parse("quax637", "NaN", false)?
+    refuse_parse("quax641", "sNaN", false)?
+    refuse_parse("quax642", "sNaN", false)?
+    refuse_parse("quax643", "sNaN", false)?
+    refuse_parse("quax644", "sNaN", false)?
+    refuse_parse("quax645", "sNaN", false)?
+    refuse_parse("quax646", "sNaN", false)?
+    refuse_parse("quax647", "sNaN", false)?
+    refuse_parse("quax648", "sNaN", false)?
+    refuse_parse("quax649", "NaN", false)?
+    refuse_parse("quax650", "-Inf", false)?
+    refuse_parse("quax651", "sNaN", false)?
+    refuse_parse("quax652", "sNaN", false)?
+    refuse_parse("quax653", "sNaN", false)?
+    refuse_parse("quax654", "sNaN", false)?
+    refuse_parse("quax655", "sNaN", false)?
+    refuse_parse("quax656", "Inf", false)?
+    refuse_parse("quax657", "NaN", false)?
+    refuse_parse("quax658", "sNaN", false)?
+    refuse_parse("quax659", "sNaN", false)?
+    refuse_parse("quax661", "NaN9", false)?
+    refuse_parse("quax662", "NaN8", false)?
+    refuse_parse("quax663", "NaN71", false)?
+    refuse_parse("quax664", "NaN6", false)?
+    refuse_parse("quax665", "-Inf", false)?
+    refuse_parse("quax666", "NaN31", false)?
+    refuse_parse("quax667", "Inf", false)?
+    refuse_parse("quax671", "sNaN99", false)?
+    refuse_parse("quax672", "sNaN98", false)?
+    refuse_parse("quax673", "sNaN97", false)?
+    refuse_parse("quax674", "sNaN16", false)?
+    refuse_parse("quax675", "NaN95", false)?
+    refuse_parse("quax676", "-Inf", false)?
+    refuse_parse("quax677", "sNaN91", false)?
+    refuse_parse("quax678", "Inf", false)?
+    refuse_parse("quax679", "NaN", false)?
+    refuse_parse("quax681", "-NaN9", false)?
+    refuse_parse("quax682", "-NaN8", false)?
+    refuse_parse("quax683", "-NaN71", false)?
+    refuse_parse("quax684", "-NaN6", false)?
+    refuse_parse("quax685", "-Inf", false)?
+    refuse_parse("quax686", "-NaN31", false)?
+    refuse_parse("quax687", "Inf", false)?
+    refuse_parse("quax691", "-sNaN99", false)?
+    refuse_parse("quax692", "-sNaN98", false)?
+    refuse_parse("quax693", "-sNaN97", false)?
+    refuse_parse("quax694", "-sNaN16", false)?
+    refuse_parse("quax695", "-NaN95", false)?
+    refuse_parse("quax696", "-Inf", false)?
+    refuse_parse("quax697", "-sNaN91", false)?
+    refuse_parse("quax698", "Inf", false)?
+    refuse_parse("quax699", "NaN", false)?
+    refuse_parse("quax710", "1.00E-999", true)?
+    refuse_parse("quax711", "0.1E-999", true)?
+    refuse_parse("quax712", "0.10E-999", true)?
+    refuse_parse("quax713", "0.100E-999", true)?
+    refuse_parse("quax714", "0.01E-999", true)?
+    refuse_parse("quax715", "0.999E-999", true)?
+    refuse_parse("quax716", "0.099E-999", true)?
+    refuse_parse("quax717", "0.009E-999", true)?
+    refuse_parse("quax718", "0.001E-999", true)?
+    refuse_parse("quax719", "0.0009E-999", true)?
+    refuse_parse("quax720", "0.0001E-999", true)?
+    refuse_parse("quax730", "-1.00E-999", true)?
+    refuse_parse("quax731", "-0.1E-999", true)?
+    refuse_parse("quax732", "-0.10E-999", true)?
+    refuse_parse("quax733", "-0.100E-999", true)?
+    refuse_parse("quax734", "-0.01E-999", true)?
+    refuse_parse("quax735", "-0.999E-999", true)?
+    refuse_parse("quax736", "-0.099E-999", true)?
+    refuse_parse("quax737", "-0.009E-999", true)?
+    refuse_parse("quax738", "-0.001E-999", true)?
+    refuse_parse("quax739", "-0.0001E-999", true)?
+    refuse_parse("quax740", "-1.00E-999", true)?
+    refuse_parse("quax741", "-0.1E-999", true)?
+    refuse_parse("quax742", "-0.10E-999", true)?
+    refuse_parse("quax743", "-0.100E-999", true)?
+    refuse_parse("quax744", "-0.01E-999", true)?
+    refuse_parse("quax745", "-0.999E-999", true)?
+    refuse_parse("quax746", "-0.099E-999", true)?
+    refuse_parse("quax747", "-0.009E-999", true)?
+    refuse_parse("quax748", "-0.001E-999", true)?
+    refuse_parse("quax749", "-0.0001E-999", true)?
+    refuse_parse("quax750", "-1.00E-999", true)?
+    refuse_parse("quax751", "-0.1E-999", true)?
+    refuse_parse("quax752", "-0.10E-999", true)?
+    refuse_parse("quax753", "-0.100E-999", true)?
+    refuse_parse("quax754", "-0.01E-999", true)?
+    refuse_parse("quax755", "-0.999E-999", true)?
+    refuse_parse("quax756", "-0.099E-999", true)?
+    refuse_parse("quax757", "-0.009E-999", true)?
+    refuse_parse("quax758", "-0.001E-999", true)?
+    refuse_parse("quax759", "-0.0001E-999", true)?
+    refuse_parse("quax760", "-1.00E-999", true)?
+    refuse_parse("quax761", "-0.1E-999", true)?
+    refuse_parse("quax762", "-0.10E-999", true)?
+    refuse_parse("quax763", "-0.100E-999", true)?
+    refuse_parse("quax764", "-0.01E-999", true)?
+    refuse_parse("quax765", "-0.999E-999", true)?
+    refuse_parse("quax766", "-0.099E-999", true)?
+    refuse_parse("quax767", "-0.009E-999", true)?
+    refuse_parse("quax768", "-0.001E-999", true)?
+    refuse_parse("quax769", "-0.0001E-999", true)?
+    refuse_parse("quax770", "-1.00E-999", true)?
+    refuse_parse("quax771", "-0.1E-999", true)?
+    refuse_parse("quax772", "-0.10E-999", true)?
+    refuse_parse("quax773", "-0.100E-999", true)?
+    refuse_parse("quax774", "-0.01E-999", true)?
+    refuse_parse("quax775", "-0.999E-999", true)?
+    refuse_parse("quax776", "-0.099E-999", true)?
+    refuse_parse("quax777", "-0.009E-999", true)?
+    refuse_parse("quax778", "-0.001E-999", true)?
+    refuse_parse("quax779", "-0.0001E-999", true)?
+    refuse_parse("quax780", "-0.0001E-999", true)?
+    refuse_parse("quax1021", "8.666666666666000E+384", true)?
+    refuse_parse("quax1022", "64#8.666666666666000E+384", false)?
+    refuse_parse("quax1023", "64#8.666666666666000E+384", false)?
+    refuse_parse("quax1024", "64#8.666666666666000E+384", false)?
+    refuse_parse("quax1025", "64#8.666666666666000E+384", false)?
+    refuse_parse("quax1026", "64#8.666666666666000E+384", false)?
+    refuse_parse("quax1027", "64#8.666666666666000E+323", false)?
+    refuse_parse("quax1028", "64#8.666666666666000E+323", false)?
+    refuse_parse("quax1029", "64#8.66666666E+3", false)?
+    refuse_parse("quax0a1", "8.555555555555555555555555555555555E+6143", true)?
+    refuse_parse("quax0a2", "128#8.555555555555555555555555555555555E+6143", false)?
+    refuse_parse("quax0a3", "128#8.555555555555555555555555555555555E+6144", false)?
+    refuse_parse("quax62100", "-sNaN1234567890", false)?
+    refuse_parse("quax998", "#", false)?
+    refuse_parse("quax999", "#", false)?
+    Ok(())
+}
+
+@test
+pub fn dectest_parse_refused_compare() -> Result[(), String] {
+    refuse_parse("comx095", "9.99999999E+999999999", true)?
+    refuse_parse("comx096", "-9.99999999E+999999999", true)?
+    refuse_parse("comx097", "9.99999999E+999999999", true)?
+    refuse_parse("comx098", "-9.99999999E+999999999", true)?
+    refuse_parse("comx470", "123.4560000000000000E789", true)?
+    refuse_parse("comx471", "123.456000000000000E-89", true)?
+    refuse_parse("comx472", "123.45600000000000E789", true)?
+    refuse_parse("comx473", "123.4560000000000E-89", true)?
+    refuse_parse("comx474", "123.456000000000E789", true)?
+    refuse_parse("comx475", "123.45600000000E-89", true)?
+    refuse_parse("comx476", "123.4560000000E789", true)?
+    refuse_parse("comx477", "123.456000000E-89", true)?
+    refuse_parse("comx478", "123.45600000E789", true)?
+    refuse_parse("comx479", "123.4560000E-89", true)?
+    refuse_parse("comx480", "123.456000E789", true)?
+    refuse_parse("comx481", "123.45600E-89", true)?
+    refuse_parse("comx482", "123.4560E789", true)?
+    refuse_parse("comx483", "123.456E-89", true)?
+    refuse_parse("comx484", "123.456E-89", true)?
+    refuse_parse("comx485", "123.456E789", true)?
+    refuse_parse("comx486", "123.456E-89", true)?
+    refuse_parse("comx487", "123.456E789", true)?
+    refuse_parse("comx488", "123.456E-89", true)?
+    refuse_parse("comx489", "123.456E789", true)?
+    refuse_parse("comx490", "123.456E-89", true)?
+    refuse_parse("comx491", "123.456E789", true)?
+    refuse_parse("comx492", "123.456E-89", true)?
+    refuse_parse("comx493", "123.456E789", true)?
+    refuse_parse("comx494", "123.456E-89", true)?
+    refuse_parse("comx495", "123.456E789", true)?
+    refuse_parse("comx496", "123.456E-89", true)?
+    refuse_parse("comx497", "123.456E789", true)?
+    refuse_parse("comx780", "Inf", false)?
+    refuse_parse("comx781", "Inf", false)?
+    refuse_parse("comx782", "Inf", false)?
+    refuse_parse("comx783", "Inf", false)?
+    refuse_parse("comx784", "Inf", false)?
+    refuse_parse("comx785", "Inf", false)?
+    refuse_parse("comx786", "Inf", false)?
+    refuse_parse("comx787", "Inf", false)?
+    refuse_parse("comx788", "Inf", false)?
+    refuse_parse("comx789", "-Inf", false)?
+    refuse_parse("comx790", "Inf", false)?
+    refuse_parse("comx791", "Inf", false)?
+    refuse_parse("comx792", "Inf", false)?
+    refuse_parse("comx793", "Inf", false)?
+    refuse_parse("comx794", "Inf", false)?
+    refuse_parse("comx795", "Inf", false)?
+    refuse_parse("comx800", "-Inf", false)?
+    refuse_parse("comx801", "-Inf", false)?
+    refuse_parse("comx802", "-Inf", false)?
+    refuse_parse("comx803", "-Inf", false)?
+    refuse_parse("comx804", "-Inf", false)?
+    refuse_parse("comx805", "-Inf", false)?
+    refuse_parse("comx806", "-Inf", false)?
+    refuse_parse("comx807", "-Inf", false)?
+    refuse_parse("comx808", "-Inf", false)?
+    refuse_parse("comx809", "-Inf", false)?
+    refuse_parse("comx810", "-Inf", false)?
+    refuse_parse("comx811", "-Inf", false)?
+    refuse_parse("comx812", "-Inf", false)?
+    refuse_parse("comx813", "-Inf", false)?
+    refuse_parse("comx814", "-Inf", false)?
+    refuse_parse("comx815", "Inf", false)?
+    refuse_parse("comx821", "NaN", false)?
+    refuse_parse("comx822", "NaN", false)?
+    refuse_parse("comx823", "NaN", false)?
+    refuse_parse("comx824", "NaN", false)?
+    refuse_parse("comx825", "NaN", false)?
+    refuse_parse("comx826", "NaN", false)?
+    refuse_parse("comx827", "NaN", false)?
+    refuse_parse("comx828", "NaN", false)?
+    refuse_parse("comx829", "NaN", false)?
+    refuse_parse("comx830", "-Inf", false)?
+    refuse_parse("comx831", "NaN", false)?
+    refuse_parse("comx832", "NaN", false)?
+    refuse_parse("comx833", "NaN", false)?
+    refuse_parse("comx834", "NaN", false)?
+    refuse_parse("comx835", "NaN", false)?
+    refuse_parse("comx836", "NaN", false)?
+    refuse_parse("comx837", "Inf", false)?
+    refuse_parse("comx838", "-NaN", false)?
+    refuse_parse("comx839", "+NaN", false)?
+    refuse_parse("comx840", "-NaN", false)?
+    refuse_parse("comx841", "sNaN", false)?
+    refuse_parse("comx842", "sNaN", false)?
+    refuse_parse("comx843", "sNaN", false)?
+    refuse_parse("comx844", "sNaN", false)?
+    refuse_parse("comx845", "sNaN", false)?
+    refuse_parse("comx846", "sNaN", false)?
+    refuse_parse("comx847", "sNaN", false)?
+    refuse_parse("comx848", "sNaN", false)?
+    refuse_parse("comx849", "sNaN", false)?
+    refuse_parse("comx850", "NaN", false)?
+    refuse_parse("comx851", "-Inf", false)?
+    refuse_parse("comx852", "sNaN", false)?
+    refuse_parse("comx853", "sNaN", false)?
+    refuse_parse("comx854", "sNaN", false)?
+    refuse_parse("comx855", "sNaN", false)?
+    refuse_parse("comx856", "sNaN", false)?
+    refuse_parse("comx857", "sNaN", false)?
+    refuse_parse("comx858", "Inf", false)?
+    refuse_parse("comx859", "NaN", false)?
+    refuse_parse("comx860", "NaN9", false)?
+    refuse_parse("comx861", "NaN8", false)?
+    refuse_parse("comx862", "NaN77", false)?
+    refuse_parse("comx863", "-NaN67", false)?
+    refuse_parse("comx864", "-Inf", false)?
+    refuse_parse("comx865", "-NaN33", false)?
+    refuse_parse("comx866", "Inf", false)?
+    refuse_parse("comx867", "-NaN41", false)?
+    refuse_parse("comx868", "+NaN41", false)?
+    refuse_parse("comx869", "-NaN41", false)?
+    refuse_parse("comx870", "+NaN41", false)?
+    refuse_parse("comx871", "-sNaN99", false)?
+    refuse_parse("comx872", "sNaN98", false)?
+    refuse_parse("comx873", "sNaN97", false)?
+    refuse_parse("comx874", "sNaN16", false)?
+    refuse_parse("comx875", "NaN85", false)?
+    refuse_parse("comx876", "-Inf", false)?
+    refuse_parse("comx877", "sNaN81", false)?
+    refuse_parse("comx878", "Inf", false)?
+    refuse_parse("comx879", "NaN", false)?
+    refuse_parse("comx880", "9E+999999999", true)?
+    refuse_parse("comx881", "9E+999999999", true)?
+    refuse_parse("comx882", "9E-999999999", true)?
+    refuse_parse("comx883", "9E-999999999", true)?
+    refuse_parse("comx885", "9E+999999999", true)?
+    refuse_parse("comx886", "9E+999999999", true)?
+    refuse_parse("comx887", "9E-999999999", true)?
+    refuse_parse("comx888", "9E-999999999", true)?
+    refuse_parse("comx889", "1e-599999999", true)?
+    refuse_parse("comx890", "1e-599999999", true)?
+    refuse_parse("comx891", "1e-600000000", true)?
+    refuse_parse("comx892", "9e-999999998", true)?
+    refuse_parse("comx893", "9e-999999998", true)?
+    refuse_parse("comx894", "9e-999999998", true)?
+    refuse_parse("comx895", "1e599999999", true)?
+    refuse_parse("comx896", "1e599999999", true)?
+    refuse_parse("comx897", "1e600000000", true)?
+    refuse_parse("comx898", "9e999999998", true)?
+    refuse_parse("comx899", "9e999999998", true)?
+    refuse_parse("comx900", "9e999999998", true)?
+    refuse_parse("comx901", "1e+777777777", true)?
+    refuse_parse("comx902", "1e+777777777", true)?
+    refuse_parse("comx903", "-1e+777777777", true)?
+    refuse_parse("comx904", "-1e+777777777", true)?
+    refuse_parse("comx905", "1e-777777777", true)?
+    refuse_parse("comx906", "1e-777777777", true)?
+    refuse_parse("comx907", "-1e-777777777", true)?
+    refuse_parse("comx908", "-1e-777777777", true)?
+    refuse_parse("comx910", "0E-383", true)?
+    refuse_parse("comx911", "0E-383", true)?
+    refuse_parse("comx912", "-0E-383", true)?
+    refuse_parse("comx913", "-0E-383", true)?
+    refuse_parse("comx914", "0E-383", true)?
+    refuse_parse("comx915", "0E-383", true)?
+    refuse_parse("comx916", "-0E-383", true)?
+    refuse_parse("comx917", "-0E-383", true)?
+    refuse_parse("comx934", "0E-383", true)?
+    refuse_parse("comx935", "-0E-383", true)?
+    refuse_parse("comx936", "0E-383", true)?
+    refuse_parse("comx937", "-0E-383", true)?
+    refuse_parse("comx938", "0E-383", true)?
+    refuse_parse("comx939", "-0E-383", true)?
+    refuse_parse("comx940", "0E-383", true)?
+    refuse_parse("comx941", "-0E-383", true)?
+    refuse_parse("comx990", "#", false)?
+    refuse_parse("comx991", "#", false)?
+    Ok(())
+}
+
+@test
+pub fn dectest_op_refused() -> Result[(), String] {
+    refuse_op("addx62086", decimal.add(dec("12345678"), dec("1E-32")), Overflow)?
+    refuse_op("addx62087", decimal.add(dec("12345678"), dec("1E-33")), Overflow)?
+    refuse_op("addx62088", decimal.add(dec("12345678"), dec("1E-34")), Overflow)?
+    refuse_op("addx62089", decimal.add(dec("12345678"), dec("1E-35")), Overflow)?
+    refuse_op(
+        "mulx246",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx247",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx248",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx249",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx250",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx251",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx252",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx253",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx254",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx255",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx256",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx257",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx258",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx259",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx260",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx261",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx262",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx263",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx264",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx265",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx266",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx267",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx268",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx269",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx270",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx271",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx272",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx273",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx274",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx275",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx276",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx277",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op(
+        "mulx278",
+        decimal.mul(
+            dec("30269.587755640502150977251770554"),
+            dec("4.8046009735990873395936309640543"),
+        ),
+        Overflow,
+    )?
+    refuse_op("divx732", decimal.div(dec("00.00"), dec("0.000"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx733", decimal.div(dec("00.00"), dec("0E-3"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx734", decimal.div(dec("0"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx735", decimal.div(dec("-0"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx736", decimal.div(dec("-0"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx745", decimal.div(dec("-1"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx746", decimal.div(dec("-1"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx747", decimal.div(dec("1"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx748", decimal.div(dec("1"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx755", decimal.div(dec("-1.0"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx756", decimal.div(dec("-1.0"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx757", decimal.div(dec("1.0"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx758", decimal.div(dec("1.0"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx765", decimal.div(dec("-1"), dec("0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx766", decimal.div(dec("-1"), dec("-0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx767", decimal.div(dec("1"), dec("0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx768", decimal.div(dec("1"), dec("-0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx775", decimal.div(dec("-1.0"), dec("0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx776", decimal.div(dec("-1.0"), dec("-0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx777", decimal.div(dec("1.0"), dec("0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx778", decimal.div(dec("1.0"), dec("-0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx901", decimal.div(dec("0"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx902", decimal.div(dec("0.0E5"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx903", decimal.div(dec("0.000"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx904", decimal.div(dec("0.0001"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx905", decimal.div(dec("0.01"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx906", decimal.div(dec("0.1"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx907", decimal.div(dec("1"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx908", decimal.div(dec("1"), dec("0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx909", decimal.div(dec("10"), dec("0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx921", decimal.div(dec("-0.0001"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx922", decimal.div(dec("-0.01"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx923", decimal.div(dec("-0.1"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx924", decimal.div(dec("-1"), dec("0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx925", decimal.div(dec("-1"), dec("0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx926", decimal.div(dec("-10"), dec("0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx931", decimal.div(dec("0.0001"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx932", decimal.div(dec("0.01"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx933", decimal.div(dec("0.1"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx934", decimal.div(dec("1"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx935", decimal.div(dec("1"), dec("-0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx936", decimal.div(dec("10"), dec("-0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx941", decimal.div(dec("-0.0001"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx942", decimal.div(dec("-0.01"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx943", decimal.div(dec("-0.1"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx944", decimal.div(dec("-1"), dec("-0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx945", decimal.div(dec("-1"), dec("-0.0"), 0, HalfEven), DivisionByZero)?
+    refuse_op("divx946", decimal.div(dec("-10"), dec("-0.0"), 0, HalfEven), DivisionByZero)?
+    Ok(())
+}
