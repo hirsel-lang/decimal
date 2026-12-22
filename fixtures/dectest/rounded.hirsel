@@ -1,0 +1,120 @@
+// Replays rows.hirsel. IBM rounds a result to its context precision; this package rounds
+// the exact result to a scale, so each row carries the scale of IBM's result.
+
+fn columns(line: String, sep: u8) -> List[String] {
+    let b = string.as_bytes(line)
+    let n = list.len(b)
+    let mut out: List[String] = list.new()
+    let mut start = 0u64
+    for i in 0u64 .. n + 1 {
+        if i == n || b[i] == sep {
+            list.push(mut out, string.from(string.slice(line, start, i)))
+            start = i + 1
+        }
+    }
+    out
+}
+
+fn rounding_mode(name: String) -> decimal.Rounding {
+    match name {
+        "half_even" => HalfEven,
+        "half_up" => HalfUp,
+        "half_down" => HalfDown,
+        "up" => Up,
+        "down" => Down,
+        "ceiling" => Ceiling,
+        "floor" => Floor,
+        _ => fail("unknown rounding mode"),
+    }
+}
+
+fn outcome(r: Result[decimal.Decimal, decimal.DecimalError]) -> String {
+    match r {
+        Ok(d) => decimal.print(d),
+        Error(Overflow) => "over",
+        Error(DivisionByZero) => "zero",
+    }
+}
+
+fn rescaled(
+    r: Result[decimal.Decimal, decimal.DecimalError],
+    f: List[String],
+) -> Result[decimal.Decimal, decimal.DecimalError] {
+    match r {
+        Ok(d) => decimal.rescale(d, row_scale(f), rounding_mode(f[5])),
+        Error(e) => Error(e),
+    }
+}
+
+fn row_scale(f: List[String]) -> u32 {
+    let mut n = 0u32
+    for c in string.as_bytes(f[4]) {
+        n = n * 10 + int.widen(c - b'0')
+    }
+    n
+}
+
+fn evaluate(f: List[String]) -> String {
+    let x = match decimal.parse(string.from(f[2])) {
+        Ok(d) => d,
+        Error(ParseOutOfRange) => return "range",
+        Error(_) => return "invalid",
+    }
+    if f[1] == "parse" {
+        return decimal.print(x)
+    }
+    if f[1] == "rescale" {
+        return outcome(rescaled(Ok(x), f))
+    }
+    let y = dec(string.from(f[3]))
+    match f[1] {
+        "add" => outcome(rescaled(decimal.add(x, y), f)),
+        "sub" => outcome(rescaled(decimal.sub(x, y), f)),
+        "mul" => outcome(rescaled(decimal.mul(x, y), f)),
+        "div" => outcome(decimal.div(x, y, row_scale(f), rounding_mode(f[5]))),
+        "compare" => match decimal.compare(x, y) {
+            Less => "-1",
+            Equal => "0",
+            Greater => "1",
+        },
+        _ => fail("unknown operation"),
+    }
+}
+
+fn replay(rows: String) -> Result[(), String] {
+    for line in columns(rows, b'\n') {
+        if line != "" {
+            let f = columns(line, b'|')
+            let got = evaluate(f)
+            if got != f[6] {
+                return Error("got \(got) for \(line)")
+            }
+        }
+    }
+    Ok(())
+}
+
+@test
+pub fn dectest_rounded_sums_and_products() -> Result[(), String] {
+    replay(rounded_rows())
+}
+
+@test
+pub fn dectest_rounded_quotients() -> Result[(), String] {
+    replay(quotients_rows())
+}
+
+@test
+pub fn dectest_rescale_and_to_integral() -> Result[(), String] {
+    replay(rescaled_rows())
+}
+
+@test
+pub fn dectest_base_text() -> Result[(), String] {
+    replay(texts_rows())
+}
+
+@test
+pub fn dectest_further_refusals() -> Result[(), String] {
+    replay(refusals_rows())
+}

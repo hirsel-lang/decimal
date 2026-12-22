@@ -9,5 +9,4 @@ Copyright (c) Mike Cowlishaw, 1981, 2010. All rights reserved.
 Parts copyright (c) IBM Corporation, 1981, 2008.
 
 The source distribution is not vendored. fixtures/dectest/README.md records
-the harvest, adaptation, oracle, and row-accounting rules; the generator is
-tools/harvest_dectest.py.
+the harvest, adaptation, oracle, and row-accounting rules.

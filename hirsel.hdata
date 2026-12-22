@@ -13,6 +13,8 @@ pkg_v1.Package(
             ("laws/algebra.hirsel", "decimal_algebra"),
             ("fixtures/dectest/cases.hirsel", "dectest"),
             ("fixtures/dectest/refusals.hirsel", "dectest"),
+            ("fixtures/dectest/rows.hirsel", "dectest"),
+            ("fixtures/dectest/rounded.hirsel", "dectest"),
         ],
         root_limit: Some(268435456),
         grants: [],

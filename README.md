@@ -58,8 +58,10 @@ exact arithmetic is a commutative ring ordered by `compare`, that `a × b / b` i
 every rounding mode, and that rescaling up and back down is the identity. The differential corpus
 in `fixtures/dectest` transcribes all 5,343 rows of the six arithmetic files of the
 IBM/Speleotrove General Decimal Arithmetic Testcases 2.62: 2,435 checked exactly,
-1,747 refused with the error this package's contract names, and 1,161 skipped with
-a named reason. `fixtures/dectest/README.md` has the table and `cases.json` lists
+660 checked after rounding to the scale of IBM's result, 1,747 refused with the error
+this package's contract names, and 501 skipped with a named reason. Seven more files
+(`base`, `rounding`, `rescale`, `randoms`, `inexact`, `tointegralx`, `divideint`) supply
+3,584 further rows. `fixtures/dectest/README.md` has the table and `cases.json` lists
 every row by upstream ID.
 
 ## Verification

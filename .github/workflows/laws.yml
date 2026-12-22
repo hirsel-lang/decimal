@@ -16,7 +16,7 @@ jobs:
   laws:
     uses: hirsel-lang/.github/.github/workflows/package-laws.yml@bf44d0a19ff846c0a2dfbd813923d78e57371560
     with:
-      floors: '{".": 22}'
+      floors: '{".": 27}'
       required: |-
         hirsel.ai/decimal@1/dectest/dectest_add
         hirsel.ai/decimal@1/dectest/dectest_subtract
@@ -31,9 +31,20 @@ jobs:
         hirsel.ai/decimal@1/dectest/dectest_parse_refused_quantize
         hirsel.ai/decimal@1/dectest/dectest_parse_refused_compare
         hirsel.ai/decimal@1/dectest/dectest_op_refused
+        hirsel.ai/decimal@1/dectest/dectest_rounded_sums_and_products
+        hirsel.ai/decimal@1/dectest/dectest_rounded_quotients
+        hirsel.ai/decimal@1/dectest/dectest_rescale_and_to_integral
+        hirsel.ai/decimal@1/dectest/dectest_base_text
+        hirsel.ai/decimal@1/dectest/dectest_further_refusals
         hirsel.ai/decimal@1/decimal_algebra/scale_38_is_the_last_one_in_parse_mul_rescale_and_div
         hirsel.ai/decimal@1/decimal_algebra/exact_arithmetic_is_a_ring_ordered_by_compare
         hirsel.ai/decimal@1/decimal_algebra/rescale_up_then_down_is_the_identity
+        hirsel.ai/decimal@1/decimal_laws/parse_print_round_trip_keeps_scale
+        hirsel.ai/decimal@1/decimal_laws/comparison_ignores_scale_but_representation_does_not
+        hirsel.ai/decimal@1/decimal_laws/every_rounding_mode_decides_ties_and_near_ties
+        hirsel.ai/decimal@1/decimal_laws/overflow_is_typed_at_the_exact_signed_boundary
+        hirsel.ai/decimal@1/decimal_laws/division_uses_the_caller_scale_and_rounding_mode
+        hirsel.ai/decimal@1/decimal_laws/codec_carries_decimal_as_canonical_text
 
   consumer:
     name: packed consumer
