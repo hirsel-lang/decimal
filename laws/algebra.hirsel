@@ -178,7 +178,7 @@ fn holds[T](
 ) -> Result[(), String] {
     let mut cfg = std.prop.config()
     cfg.cases = 2000
-    match std.prop.check(cfg, take g, take l) {
+    match std.prop.check(cfg, g, l) {
         Ok(()) => Ok(()),
         Error(()) => Error("an algebraic law failed; std.prop printed the shrunk case"),
     }

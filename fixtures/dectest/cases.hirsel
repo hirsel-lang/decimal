@@ -11,12 +11,12 @@ fn expect_result(
     expected: String,
 ) -> Result[(), String] {
     let Ok(value) = actual else {
-        return Error(string.from(take name))
+        return Error(string.from(name))
     }
     if decimal.print(value) == expected {
         Ok(())
     } else {
-        Error(string.from(take name))
+        Error(string.from(name))
     }
 }
 
@@ -35,7 +35,7 @@ fn expect_compare(
     if numeric == expected {
         Ok(())
     } else {
-        Error(string.from(take name))
+        Error(string.from(name))
     }
 }
 
