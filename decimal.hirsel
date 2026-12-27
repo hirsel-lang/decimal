@@ -4,9 +4,6 @@
 //! `add`, `sub`, and `mul`, and provides explicit-scale `div` and `rescale` with
 //! selectable `Rounding` modes and typed overflow/division-by-zero errors.
 
-// Exact fixed-point decimal over a signed 128-bit coefficient. The coefficient is
-// stored as a sign and two unsigned 64-bit magnitude limbs; arithmetic uses exact
-// decimal digit intermediates and never passes through a binary float.
 const MAX_SCALE: u32 = 38
 
 const POSITIVE_HI: u64 = 9223372036854775807
@@ -14,6 +11,8 @@ const POSITIVE_HI: u64 = 9223372036854775807
 const NEGATIVE_HI: u64 = 9223372036854775808
 
 const U64_MAX: u64 = 18446744073709551615
+
+const CHUNK: u64 = 10000000000000000000
 
 pub type ParseError: key = ParseEmpty | ParseInvalid(u64) | ParseOutOfRange
 
@@ -96,9 +95,6 @@ fn mul10_add(w: Word128, digit: u8) -> Option[Word128] {
 }
 
 fn fits_coefficient(w: Word128, negative: bool) -> bool {
-    if !nonzero(w) {
-        return true
-    }
     if negative {
         w.hi < NEGATIVE_HI || (w.hi == NEGATIVE_HI && w.lo == 0)
     } else {
@@ -141,16 +137,16 @@ fn canonical_bytes(negative: bool, digits: Bytes, scale_digits: u32) -> Bytes {
     take out
 }
 
-fn finish(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal, DecimalError] {
+fn finish_parse(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal, ParseError] {
     if out_scale > MAX_SCALE {
-        return Error(Overflow)
+        return Error(ParseOutOfRange)
     }
     let normalized_negative = negative && list.len(digits) != 0
     let Some(w) = digits_to_word(digits) else {
-        return Error(Overflow)
+        return Error(ParseOutOfRange)
     }
     if !fits_coefficient(w, normalized_negative) {
-        return Error(Overflow)
+        return Error(ParseOutOfRange)
     }
     let text_bytes = canonical_bytes(normalized_negative, digits, out_scale)
     let text = result.unwrap(string.from_utf8(take text_bytes))
@@ -161,13 +157,6 @@ fn finish(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal,
         scale: out_scale,
         text: take text,
     ))
-}
-
-fn finish_parse(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal, ParseError] {
-    match finish(negative, take digits, out_scale) {
-        Ok(d) => Ok(d),
-        Error(_) => Error(ParseOutOfRange),
-    }
 }
 
 /// Parses exact decimal text: sign, digits with an optional fraction and exponent.
@@ -279,150 +268,118 @@ pub fn parse(take input: String) -> Result[Decimal, ParseError] {
     finish_parse(negative, take digits, int.narrow(parsed_scale))
 }
 
-fn coefficient_digits(d: Decimal) -> Bytes {
-    let b = string.as_bytes(d.text)
-    let mut out: Bytes = list.with_capacity(list.len(b))
-    for byte in b {
-        if int.is_ascii_digit(byte) {
-            let digit = byte - b'0'
-            if list.len(out) != 0 || digit != 0 {
-                list.push(mut out, digit)
-            }
-        }
-    }
-    take out
+fn magnitude(d: Decimal) -> Word128 {
+    Word128(hi: d.hi, lo: d.lo)
 }
 
-fn compare_mag(a: Bytes, b: Bytes) -> Order {
-    match order.compare(list.len(a), list.len(b)) {
-        Equal => list.compare_bytes(a, b),
-        other => other,
+fn canonical(negative: bool, w: Word128, scale_digits: u32) -> String {
+    let fraction: u64 = int.widen(scale_digits)
+    let mut out = string.with_capacity(41)
+    if negative {
+        string.push_char(mut out, '-')
     }
-}
-
-fn with_zeros(a: Bytes, zeros: u64) -> Bytes {
-    if list.len(a) == 0 {
-        return list.new()
-    }
-    let mut out: Bytes = list.with_capacity(list.len(a) + zeros)
-    list.append(mut out, a)
-    list.fill(mut out, zeros, 0)
-    take out
-}
-
-fn strip_little_endian(take a: Bytes) -> Bytes {
-    while list.len(a) != 0 && a[list.len(a) - 1] == 0 {
-        let _ = list.pop(mut a)
-    }
-    list.reverse(mut a)
-    take a
-}
-
-fn add_mag(a: Bytes, b: Bytes) -> Bytes {
-    let width = order.max(list.len(a), list.len(b))
-    let mut little: Bytes = list.with_capacity(width + 1)
-    let mut carry: u8 = 0
-    for i in 0u64 .. width {
-        let av = if i < list.len(a) {
-            a[list.len(a) - 1 - i]
-        } else {
-            0
-        }
-        let bv = if i < list.len(b) {
-            b[list.len(b) - 1 - i]
-        } else {
-            0
-        }
-        let sum = av + bv + carry
-        if sum >= 10 {
-            list.push(mut little, sum - 10)
-            carry = 1
-        } else {
-            list.push(mut little, sum)
-            carry = 0
-        }
-    }
-    if carry != 0 {
-        list.push(mut little, carry)
-    }
-    strip_little_endian(take little)
-}
-
-fn sub_mag(a: Bytes, b: Bytes) -> Bytes {
-    let mut little: Bytes = list.with_capacity(list.len(a))
-    let mut borrow: u8 = 0
-    for i in 0u64 .. list.len(a) {
-        let av = a[list.len(a) - 1 - i]
-        let bv = if i < list.len(b) {
-            b[list.len(b) - 1 - i] + borrow
-        } else {
-            borrow
-        }
-        if av >= bv {
-            list.push(mut little, av - bv)
-            borrow = 0
-        } else {
-            list.push(mut little, av + 10 - bv)
-            borrow = 1
-        }
-    }
-    strip_little_endian(take little)
-}
-
-fn mul_mag(a: Bytes, b: Bytes) -> Bytes {
-    if list.len(a) == 0 || list.len(b) == 0 {
-        return list.new()
-    }
-    let mut little: Bytes = list.new()
-    list.fill(mut little, list.len(a) + list.len(b), 0)
-    for i in 0u64 .. list.len(a) {
-        let mut carry: u64 = 0
-        let av: u64 = int.widen(a[list.len(a) - 1 - i])
-        for j in 0u64 .. list.len(b) {
-            let at = i + j
-            let bv: u64 = int.widen(b[list.len(b) - 1 - j])
-            let current: u64 = (int.widen(little[at]) : u64) + av * bv + carry
-            little[at] = int.narrow(current % 10)
-            carry = current / 10
-        }
-        let mut at = i + list.len(b)
-        while carry != 0 {
-            let current: u64 = (int.widen(little[at]) : u64) + carry
-            little[at] = int.narrow(current % 10)
-            carry = current / 10
-            at += 1
-        }
-    }
-    strip_little_endian(take little)
-}
-
-fn aligned_digits(a: Decimal, b: Decimal) -> (Bytes, Bytes, u32) {
-    let target = if a.scale > b.scale {
-        a.scale
+    if w.hi == 0 {
+        string.push_radix(mut out, w.lo, 10, fraction + 1, '0')
     } else {
-        b.scale
+        let (upper, lower) = option.unwrap(int.div_wide(w.hi, w.lo, CHUNK))
+        string.push_radix(mut out, upper, 10, int.saturating_sub(fraction + 1, 19), '0')
+        string.push_radix(mut out, lower, 10, 19, '0')
     }
-    let da = coefficient_digits(a)
-    let db = coefficient_digits(b)
-    let aa = with_zeros(da, int.widen(target - a.scale))
-    let bb = with_zeros(db, int.widen(target - b.scale))
-    (aa, bb, target)
+    if fraction == 0 {
+        return take out
+    }
+    let mut raw = string.into_bytes(take out)
+    let point = list.len(raw) - fraction
+    list.push(mut raw, b'0')
+    list.copy_within(mut raw, point, point + 1, fraction)
+    raw[point] = b'.'
+    result.unwrap(string.from_utf8(take raw))
+}
+
+fn finish(negative: bool, w: Word128, out_scale: u32) -> Result[Decimal, DecimalError] {
+    if !fits_coefficient(w, negative) {
+        return Error(Overflow)
+    }
+    let sign = negative && nonzero(w)
+    Ok(Decimal(
+        negative: sign,
+        hi: w.hi,
+        lo: w.lo,
+        scale: out_scale,
+        text: canonical(sign, w, out_scale),
+    ))
+}
+
+fn mul_add(w: Word128, factor: u64, addend: u64) -> (u64, Word128) {
+    let (middle, bottom) = int.mul_wide(w.lo, factor)
+    let (lo, carry) = int.add_carry(bottom, addend, false)
+    let (top, upper) = int.mul_wide(w.hi, factor)
+    let (hi, extra) = int.add_carry(upper, middle, carry)
+    let (high, _) = int.add_carry(top, 0, extra)
+    (high, Word128(hi, lo))
+}
+
+fn chunk_factor(width: u32) -> u64 {
+    if width == 19 {
+        CHUNK
+    } else {
+        int.pow(10u64, width)
+    }
+}
+
+fn scale_up(w: Word128, places: u32) -> Option[Word128] {
+    let mut value = w
+    let mut left = places
+    while left != 0 {
+        let width = order.min(left, 19)
+        let (top, next) = mul_add(value, chunk_factor(width), 0)
+        if top != 0 {
+            return None
+        }
+        value = next
+        left -= width
+    }
+    Some(value)
+}
+
+fn aligned(a: Decimal, b: Decimal, target: u32) -> Option[(Word128, Word128)] {
+    let Some(aa) = scale_up(magnitude(a), target - a.scale) else {
+        return None
+    }
+    let Some(bb) = scale_up(magnitude(b), target - b.scale) else {
+        return None
+    }
+    Some((aa, bb))
+}
+
+fn compare_mag(a: Word128, b: Word128) -> Order {
+    order.compare((a.hi, a.lo), (b.hi, b.lo))
+}
+
+fn sub_mag(a: Word128, b: Word128) -> Word128 {
+    let (lo, borrow) = int.sub_borrow(a.lo, b.lo, false)
+    let (hi, _) = int.sub_borrow(a.hi, b.hi, borrow)
+    Word128(hi, lo)
 }
 
 fn add_signed(a: Decimal, b: Decimal, subtract: bool) -> Result[Decimal, DecimalError] {
-    let (aa, bb, target) = aligned_digits(a, b)
-    let b_negative = if subtract {
-        !b.negative
-    } else {
-        b.negative
+    let target = order.max(a.scale, b.scale)
+    let Some((aa, bb)) = aligned(a, b, target) else {
+        return Error(Overflow)
     }
+    let b_negative = b.negative != subtract
     if a.negative == b_negative {
-        return finish(a.negative, add_mag(aa, bb), target)
+        let (lo, carry) = int.add_carry(aa.lo, bb.lo, false)
+        let (hi, overflow) = int.add_carry(aa.hi, bb.hi, carry)
+        if overflow {
+            return Error(Overflow)
+        }
+        return finish(a.negative, Word128(hi, lo), target)
     }
-    match compare_mag(aa, bb) {
-        Greater => finish(a.negative, sub_mag(aa, bb), target),
-        Less => finish(b_negative, sub_mag(bb, aa), target),
-        Equal => finish(false, list.new(), target),
+    if compare_mag(aa, bb) == Less {
+        finish(b_negative, sub_mag(bb, aa), target)
+    } else {
+        finish(a.negative, sub_mag(aa, bb), target)
     }
 }
 
@@ -439,37 +396,34 @@ pub fn sub(a: Decimal, b: Decimal) -> Result[Decimal, DecimalError] {
 /// Exact multiplication. The result scale is the sum of the input scales; a sum
 /// beyond max_scale is Overflow.
 pub fn mul(a: Decimal, b: Decimal) -> Result[Decimal, DecimalError] {
-    let wide_scale: u64 = (int.widen(a.scale) : u64) + (int.widen(b.scale) : u64)
-    if wide_scale > (int.widen(MAX_SCALE) : u64) {
+    let out_scale = a.scale + b.scale
+    if out_scale > MAX_SCALE || (a.hi != 0 && b.hi != 0) {
         return Error(Overflow)
     }
-    let product = mul_mag(coefficient_digits(a), coefficient_digits(b))
-    finish(a.negative != b.negative, take product, int.narrow(wide_scale))
+    let (top, product) = if b.hi == 0 {
+        mul_add(magnitude(a), b.lo, 0)
+    } else {
+        mul_add(magnitude(b), a.lo, 0)
+    }
+    if top != 0 {
+        return Error(Overflow)
+    }
+    finish(a.negative != b.negative, product, out_scale)
 }
 
 /// Numeric comparison, with the scale ignored.
 pub fn compare(a: Decimal, b: Decimal) -> Order {
-    let zero_a = a.hi == 0 && a.lo == 0
-    let zero_b = b.hi == 0 && b.lo == 0
-    if zero_a && zero_b {
-        return Equal
+    if a.negative != b.negative {
+        return order.compare(b.negative, a.negative)
     }
-    if a.negative && !b.negative {
-        return Less
+    let result = match aligned(a, b, order.max(a.scale, b.scale)) {
+        Some((aa, bb)) => compare_mag(aa, bb),
+        None => order.compare(b.scale, a.scale),
     }
-    if !a.negative && b.negative {
-        return Greater
-    }
-    let (aa, bb, _) = aligned_digits(a, b)
-    let magnitude = compare_mag(aa, bb)
     if a.negative {
-        match magnitude {
-            Less => Greater,
-            Greater => Less,
-            Equal => Equal,
-        }
+        order.reverse(result)
     } else {
-        magnitude
+        result
     }
 }
 
@@ -478,77 +432,103 @@ pub fn numeric_eq(a: Decimal, b: Decimal) -> bool {
     compare(a, b) == Equal
 }
 
-fn append_remainder_digit(mut rem: Bytes, digit: u8) {
-    if list.len(rem) != 0 || digit != 0 {
-        list.push(mut rem, digit)
+fn div_step(top: u64, n: Word128, d: Word128) -> (u64, Word128) {
+    if d.hi == 0 {
+        let (q, r) = option.unwrap(int.div_wide(n.hi, n.lo, d.lo))
+        return (q, Word128(hi: 0, lo: r))
+    }
+    if top == 0 && compare_mag(n, d) == Less {
+        return (0, n)
+    }
+    let shift: u64 = int.widen(int.leading_zeros(d.hi))
+    let mut high = top
+    let mut middle = n.hi
+    let mut divisor = d.hi
+    if shift != 0 {
+        high = (top << shift) | (n.hi >> (64 - shift))
+        middle = (n.hi << shift) | (n.lo >> (64 - shift))
+        divisor = (d.hi << shift) | (d.lo >> (64 - shift))
+    }
+    let mut q = match int.div_wide(high, middle, divisor) {
+        Some((estimate, _)) => estimate,
+        None => U64_MAX,
+    }
+    loop {
+        let (carry, product) = mul_add(d, q, 0)
+        if carry < top || (carry == top && compare_mag(product, n) != Greater) {
+            return (q, sub_mag(n, product))
+        }
+        q -= 1
     }
 }
 
-fn div_mod_mag(numerator: Bytes, denominator: Bytes) -> (Bytes, Bytes) {
-    let mut rem: Bytes = list.new()
-    let mut quotient: Bytes = list.with_capacity(list.len(numerator))
-    for digit in numerator {
-        append_remainder_digit(mut rem, digit)
-        let mut count: u8 = 0
-        while compare_mag(rem, denominator) != Less {
-            rem = sub_mag(rem, denominator)
-            count += 1
-        }
-        if list.len(quotient) != 0 || count != 0 {
-            list.push(mut quotient, count)
-        }
-    }
-    (take quotient, take rem)
-}
-
-fn increment_mag(digits: Bytes) -> Bytes {
-    let mut one: Bytes = list.with_capacity(1)
-    list.push(mut one, 1u8)
-    add_mag(digits, one)
-}
-
-fn rounding_increment(
-    quotient: Bytes,
-    remainder: Bytes,
-    denominator: Bytes,
+fn rounded(
     negative: bool,
+    q: Word128,
+    half: Order,
+    out_scale: u32,
     mode: Rounding,
-) -> bool {
-    if list.len(remainder) == 0 {
-        return false
-    }
-    match mode {
+) -> Result[Decimal, DecimalError] {
+    let increment = match mode {
         Down => false,
         Up => true,
         Ceiling => !negative,
         Floor => negative,
-        HalfUp => compare_mag(add_mag(remainder, remainder), denominator) != Less,
-        HalfDown => compare_mag(add_mag(remainder, remainder), denominator) == Greater,
-        HalfEven => {
-            let twice = add_mag(remainder, remainder)
-            match compare_mag(twice, denominator) {
-                Greater => true,
-                Less => false,
-                Equal => list.len(quotient) != 0 && quotient[list.len(quotient) - 1] % 2 == 1,
-            }
-        },
+        HalfUp => half != Less,
+        HalfDown => half == Greater,
+        HalfEven => half == Greater || (half == Equal && q.lo % 2 == 1),
     }
+    if increment {
+        let (top, next) = mul_add(q, 1, 1)
+        if top != 0 {
+            return Error(Overflow)
+        }
+        return finish(negative, next, out_scale)
+    }
+    finish(negative, q, out_scale)
 }
 
-fn divide_digits(
-    numerator: Bytes,
-    denominator: Bytes,
+fn divide(
+    a: Decimal,
+    divisor: Word128,
     negative: bool,
+    places: u32,
     out_scale: u32,
     mode: Rounding,
 ) -> Result[Decimal, DecimalError] {
-    let (take quotient, take remainder) = div_mod_mag(numerator, denominator)
-    let rounded_quotient = if rounding_increment(quotient, remainder, denominator, negative, mode) {
-        increment_mag(quotient)
-    } else {
-        quotient
+    if a.hi == 0 && a.lo == 0 {
+        return finish(false, zero_word(), out_scale)
     }
-    finish(negative, take rounded_quotient, out_scale)
+    let mut n = magnitude(a)
+    let mut high = 0u64
+    let mut left = int.saturating_sub(places, a.scale)
+    let Some(d) = scale_up(divisor, int.saturating_sub(a.scale, places)) else {
+        return rounded(negative, zero_word(), Less, out_scale, mode)
+    }
+    if d.hi == 0 && n.hi >= d.lo {
+        high = n.hi / d.lo
+        n.hi %= d.lo
+    }
+    let (low, rem) = div_step(0, n, d)
+    let mut q = Word128(hi: high, lo: low)
+    let mut r = rem
+    while left != 0 {
+        let width = order.min(left, 19)
+        let factor = chunk_factor(width)
+        let (top, bottom) = mul_add(r, factor, 0)
+        let (digits, remainder) = div_step(top, bottom, d)
+        let (overflow, next) = mul_add(q, factor, digits)
+        if overflow != 0 {
+            return Error(Overflow)
+        }
+        q = next
+        r = remainder
+        left -= width
+    }
+    if !nonzero(r) {
+        return finish(negative, q, out_scale)
+    }
+    rounded(negative, q, compare_mag(r, sub_mag(d, r)), out_scale, mode)
 }
 
 /// Divides at an explicit target scale and rounding mode. Division by zero is
@@ -565,31 +545,7 @@ pub fn div(
     if b.hi == 0 && b.lo == 0 {
         return Error(DivisionByZero)
     }
-    let numerator0 = coefficient_digits(a)
-    if list.len(numerator0) == 0 {
-        return finish(false, list.new(), target_scale)
-    }
-    let denominator0 = coefficient_digits(b)
-    let exponent: i64 = (int.widen(target_scale) : i64)
-        + (int.widen(b.scale) : i64) -
-        (int.widen(a.scale) : i64)
-    let mut numerator = numerator0
-    let mut denominator = denominator0
-    if exponent >= 0 {
-        numerator = with_zeros(numerator, (int.narrow(exponent) : u64))
-    } else {
-        denominator = with_zeros(denominator, (int.narrow(-exponent) : u64))
-    }
-    divide_digits(numerator, denominator, a.negative != b.negative, target_scale, mode)
-}
-
-fn power_digits(zeros: u64) -> Bytes {
-    let mut out: Bytes = list.with_capacity(zeros + 1)
-    list.push(mut out, 1u8)
-    for _ in 0u64 .. zeros {
-        list.push(mut out, 0u8)
-    }
-    take out
+    divide(a, magnitude(b), a.negative != b.negative, target_scale + b.scale, target_scale, mode)
 }
 
 /// Rescales with an explicit rounding mode. Increasing scale is exact; decreasing
@@ -598,17 +554,11 @@ pub fn rescale(d: Decimal, target_scale: u32, mode: Rounding) -> Result[Decimal,
     if target_scale > MAX_SCALE {
         return Error(Overflow)
     }
-    let digits = coefficient_digits(d)
-    if target_scale == d.scale {
-        return finish(d.negative, take digits, target_scale)
+    if target_scale >= d.scale {
+        let Some(w) = scale_up(magnitude(d), target_scale - d.scale) else {
+            return Error(Overflow)
+        }
+        return finish(d.negative, w, target_scale)
     }
-    if target_scale > d.scale {
-        let widened = with_zeros(digits, int.widen(target_scale - d.scale))
-        return finish(d.negative, take widened, target_scale)
-    }
-    let drop_digits = (int.widen(d.scale - target_scale) : u64)
-    if list.len(digits) == 0 {
-        return finish(false, take digits, target_scale)
-    }
-    divide_digits(digits, power_digits(drop_digits), d.negative, target_scale, mode)
+    divide(d, Word128(hi: 0, lo: 1), d.negative, target_scale, target_scale, mode)
 }
