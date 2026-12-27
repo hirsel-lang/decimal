@@ -24,7 +24,7 @@ fn tiny(zeros: u64) -> String {
 fn overflows(r: Result[decimal.Decimal, decimal.DecimalError], what: String) -> Result[(), String] {
     match r {
         Error(Overflow) => Ok(()),
-        _ => {
+        Ok(..) | Error(decimal.Overflow | decimal.DivisionByZero) => {
             let mut e = string.from(what)
             string.push(mut e, " was not Overflow")
             Error(e)
@@ -36,7 +36,7 @@ fn out_of_range(take text: String) -> Result[(), String] {
     let shown = string.from(text)
     match decimal.parse(take text) {
         Error(ParseOutOfRange) => Ok(()),
-        _ => {
+        Ok(..) | Error(decimal.ParseEmpty | decimal.ParseInvalid(..) | decimal.ParseOutOfRange) => {
             let mut e = string.from(shown)
             string.push(mut e, " was not ParseOutOfRange")
             Error(e)

@@ -26,15 +26,24 @@ pub fn parse_print_round_trip_keeps_scale() -> Result[(), String] {
     expect_text(parsed("0e18446744073709551616"), "0")?
     match decimal.parse("") {
         Error(ParseEmpty) => (),
-        _ => return Error("empty input is a typed parse error"),
+        Ok(..)
+            | Error(
+                decimal.ParseEmpty | decimal.ParseInvalid(..) | decimal.ParseOutOfRange,
+            ) => return Error("empty input is a typed parse error"),
     }
     match decimal.parse("1,000") {
         Error(ParseInvalid(1)) => (),
-        _ => return Error("a thousands separator is invalid"),
+        Ok(..)
+            | Error(
+                decimal.ParseEmpty | decimal.ParseInvalid(..) | decimal.ParseOutOfRange,
+            ) => return Error("a thousands separator is invalid"),
     }
     match decimal.parse("NaN") {
         Error(ParseInvalid(0)) => (),
-        _ => return Error("NaN is outside the grammar"),
+        Ok(..)
+            | Error(
+                decimal.ParseEmpty | decimal.ParseInvalid(..) | decimal.ParseOutOfRange,
+            ) => return Error("NaN is outside the grammar"),
     }
     Ok(())
 }
@@ -105,7 +114,10 @@ pub fn overflow_is_typed_at_the_exact_signed_boundary() -> Result[(), String] {
     )?
     match decimal.add(max, parsed("1")) {
         Error(Overflow) => (),
-        _ => return Error("positive boundary plus one did not overflow"),
+        Ok(..)
+            | Error(
+                decimal.Overflow | decimal.DivisionByZero,
+            ) => return Error("positive boundary plus one did not overflow"),
     }
     expect_text(
         result.unwrap(decimal.sub(min, parsed("0"))),
@@ -113,19 +125,31 @@ pub fn overflow_is_typed_at_the_exact_signed_boundary() -> Result[(), String] {
     )?
     match decimal.sub(min, parsed("1")) {
         Error(Overflow) => (),
-        _ => return Error("negative boundary minus one did not overflow"),
+        Ok(..)
+            | Error(
+                decimal.Overflow | decimal.DivisionByZero,
+            ) => return Error("negative boundary minus one did not overflow"),
     }
     match decimal.parse("170141183460469231731687303715884105728") {
         Error(ParseOutOfRange) => (),
-        _ => return Error("positive boundary plus one parsed"),
+        Ok(..)
+            | Error(
+                decimal.ParseEmpty | decimal.ParseInvalid(..) | decimal.ParseOutOfRange,
+            ) => return Error("positive boundary plus one parsed"),
     }
     match decimal.parse("-170141183460469231731687303715884105729") {
         Error(ParseOutOfRange) => (),
-        _ => return Error("negative boundary minus one parsed"),
+        Ok(..)
+            | Error(
+                decimal.ParseEmpty | decimal.ParseInvalid(..) | decimal.ParseOutOfRange,
+            ) => return Error("negative boundary minus one parsed"),
     }
     match decimal.mul(max, parsed("2")) {
         Error(Overflow) => (),
-        _ => return Error("multiplication past the coefficient boundary did not overflow"),
+        Ok(..)
+            | Error(
+                decimal.Overflow | decimal.DivisionByZero,
+            ) => return Error("multiplication past the coefficient boundary did not overflow"),
     }
     Ok(())
 }
@@ -140,7 +164,10 @@ pub fn division_uses_the_caller_scale_and_rounding_mode() -> Result[(), String] 
     expect_text(result.unwrap(decimal.div(parsed("-1"), parsed("8"), 2, Floor)), "-0.13")?
     match decimal.div(parsed("1"), parsed("0"), 2, HalfEven) {
         Error(DivisionByZero) => Ok(()),
-        _ => Error("division by zero did not return its typed error"),
+        Ok(..)
+            | Error(
+                decimal.Overflow | decimal.DivisionByZero,
+            ) => Error("division by zero did not return its typed error"),
     }
 }
 

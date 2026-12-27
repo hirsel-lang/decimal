@@ -58,7 +58,7 @@ fn evaluate(f: List[String]) -> String {
     let x = match decimal.parse(string.from(f[2])) {
         Ok(d) => d,
         Error(ParseOutOfRange) => return "range",
-        Error(_) => return "invalid",
+        Error(decimal.ParseEmpty | decimal.ParseInvalid(..)) => return "invalid",
     }
     if f[1] == "parse" {
         return decimal.print(x)

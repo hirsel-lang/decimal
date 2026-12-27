@@ -8,7 +8,7 @@ fn refuse_parse(id: String, text: String, out_of_range: bool) -> Result[(), Stri
         } else {
             Error(string.from(id))
         },
-        Error(_) => if out_of_range {
+        Error(decimal.ParseEmpty | decimal.ParseInvalid(..)) => if out_of_range {
             Error(string.from(id))
         } else {
             Ok(())
