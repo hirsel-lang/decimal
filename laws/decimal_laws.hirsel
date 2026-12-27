@@ -23,6 +23,7 @@ pub fn parse_print_round_trip_keeps_scale() -> Result[(), String] {
     expect_text(parsed("3."), "3")?
     expect_text(parsed("1.2300e2"), "123.00")?
     expect_text(parsed("-0.0"), "0.0")?
+    expect_text(parsed("0e18446744073709551616"), "0")?
     match decimal.parse("") {
         Error(ParseEmpty) => (),
         _ => return Error("empty input is a typed parse error"),

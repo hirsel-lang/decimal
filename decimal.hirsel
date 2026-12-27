@@ -70,93 +70,12 @@ fn nonzero(w: Word128) -> bool {
     w.hi != 0 || w.lo != 0
 }
 
-fn mul10_add(w: Word128, digit: u8) -> Option[Word128] {
-    let (top, hi_product) = int.mul_wide(w.hi, 10)
-    if top != 0 {
-        return None
-    }
-    let (hi_carry, lo) = int.mul_wide(w.lo, 10)
-    let Some(hi) = int.checked_add(hi_product, hi_carry) else {
-        return None
-    }
-    let digit_wide: u64 = int.widen(digit)
-    let (lo_sum, carry) = if lo > U64_MAX - digit_wide {
-        (int.wrapping_add(lo, digit_wide), 1u64)
-    } else {
-        (lo + digit_wide, 0u64)
-    }
-    if carry == 1 {
-        if hi == U64_MAX {
-            return None
-        }
-        return Some(Word128(hi: hi + 1, lo: lo_sum))
-    }
-    Some(Word128(hi, lo: lo_sum))
-}
-
 fn fits_coefficient(w: Word128, negative: bool) -> bool {
     if negative {
         w.hi < NEGATIVE_HI || (w.hi == NEGATIVE_HI && w.lo == 0)
     } else {
         w.hi <= POSITIVE_HI
     }
-}
-
-fn digits_to_word(digits: Bytes) -> Option[Word128] {
-    let mut w = zero_word()
-    for digit in digits {
-        let Some(next) = mul10_add(w, digit) else {
-            return None
-        }
-        w = next
-    }
-    Some(w)
-}
-
-fn canonical_bytes(negative: bool, digits: Bytes, scale_digits: u32) -> Bytes {
-    let len = list.len(digits)
-    let fraction: u64 = int.widen(scale_digits)
-    let whole = int.saturating_sub(len, fraction)
-    let mut out: Bytes = list.with_capacity(len + fraction + 3)
-    if negative {
-        list.push(mut out, b'-')
-    }
-    if whole == 0 {
-        list.push(mut out, b'0')
-    }
-    for i in 0u64 .. whole {
-        list.push(mut out, digits[i] + b'0')
-    }
-    if fraction > 0 {
-        list.push(mut out, b'.')
-        list.fill(mut out, int.saturating_sub(fraction, len), b'0')
-        for i in whole .. len {
-            list.push(mut out, digits[i] + b'0')
-        }
-    }
-    take out
-}
-
-fn finish_parse(negative: bool, take digits: Bytes, out_scale: u32) -> Result[Decimal, ParseError] {
-    if out_scale > MAX_SCALE {
-        return Error(ParseOutOfRange)
-    }
-    let normalized_negative = negative && list.len(digits) != 0
-    let Some(w) = digits_to_word(digits) else {
-        return Error(ParseOutOfRange)
-    }
-    if !fits_coefficient(w, normalized_negative) {
-        return Error(ParseOutOfRange)
-    }
-    let text_bytes = canonical_bytes(normalized_negative, digits, out_scale)
-    let text = result.unwrap(string.from_utf8(take text_bytes))
-    Ok(Decimal(
-        negative: normalized_negative,
-        hi: w.hi,
-        lo: w.lo,
-        scale: out_scale,
-        text: take text,
-    ))
 }
 
 /// Parses exact decimal text: sign, digits with an optional fraction and exponent.
@@ -174,33 +93,38 @@ pub fn parse(take input: String) -> Result[Decimal, ParseError] {
     if negative || b[0] == b'+' {
         at = 1
     }
-    let mut saw_digit = false
-    let mut fraction_digits: u64 = 0
-    let mut significant: u64 = 0
-    let mut seen_nonzero = false
-    while at < n && int.is_ascii_digit(b[at]) {
-        saw_digit = true
-        if seen_nonzero || b[at] != b'0' {
-            seen_nonzero = true
-            significant += 1
-        }
-        at += 1
-    }
-    if at < n && b[at] == b'.' {
-        at += 1
-        while at < n && int.is_ascii_digit(b[at]) {
-            saw_digit = true
-            fraction_digits += 1
-            if seen_nonzero || b[at] != b'0' {
-                seen_nonzero = true
-                significant += 1
+    let start = at
+    let mut point = n
+    let mut w = zero_word()
+    let mut overflow = false
+    while at < n {
+        let c = b[at]
+        if c == b'.' && point == n {
+            point = at
+        } else if c < b'0' || c > b'9' {
+            break
+        } else if !overflow {
+            let digit: u64 = int.widen(c - b'0')
+            if w.hi == 0 && w.lo < CHUNK / 10 {
+                w.lo = w.lo * 10 + digit
+            } else {
+                let (top, next) = mul_add(w, 10, digit)
+                overflow = top != 0
+                w = next
             }
-            at += 1
         }
+        at += 1
     }
-    if !saw_digit {
+    let whole = order.min(at, point) - start
+    let fraction_digits = int.saturating_sub(at, point + 1)
+    if whole == 0 && fraction_digits == 0 {
         return Error(ParseInvalid(at))
     }
+    let plain = at == n
+        && b[0] != b'+'
+        && whole != 0
+        && (whole == 1 || b[start] != b'0')
+        && (point == n || fraction_digits != 0)
     let mut exponent_negative = false
     let mut exponent: u64 = 0
     if at < n && (b[at] == b'e' || b[at] == b'E') {
@@ -211,61 +135,45 @@ pub fn parse(take input: String) -> Result[Decimal, ParseError] {
         }
         let exponent_start = at
         while at < n && int.is_ascii_digit(b[at]) {
+            exponent = int.saturating_add(int.saturating_mul(exponent, 10), int.widen(b[at] - b'0'))
             at += 1
         }
         if at == exponent_start {
             return Error(ParseInvalid(at))
         }
-        exponent = match int.parse_decimal_span(b, exponent_start, at, U64_MAX) {
-            Ok(value) => value,
-            Error(_) => U64_MAX,
-        }
     }
     if at != n {
         return Error(ParseInvalid(at))
     }
-    let mut parsed_scale: u64 = 0
-    let mut zeros: u64 = 0
-    if exponent_negative {
-        let Some(wide_scale) = int.checked_add(fraction_digits, exponent) else {
-            return Error(ParseOutOfRange)
-        }
-        parsed_scale = wide_scale
-    } else if exponent <= fraction_digits {
-        parsed_scale = fraction_digits - exponent
+    let parsed_scale = if exponent_negative {
+        int.saturating_add(fraction_digits, exponent)
     } else {
-        zeros = exponent - fraction_digits
+        int.saturating_sub(fraction_digits, exponent)
     }
-    if parsed_scale > int.widen(MAX_SCALE) {
+    if overflow || parsed_scale > int.widen(MAX_SCALE) {
         return Error(ParseOutOfRange)
     }
-    if significant != 0 {
-        if zeros > 39 || significant + zeros > 39 {
+    if !exponent_negative && exponent > fraction_digits && nonzero(w) {
+        let zeros = exponent - fraction_digits
+        if zeros > 38 {
             return Error(ParseOutOfRange)
         }
+        let Some(scaled) = scale_up(w, int.narrow(zeros)) else {
+            return Error(ParseOutOfRange)
+        }
+        w = scaled
     }
-    let mut digits: Bytes = list.with_capacity(significant + zeros)
-    let mut i: u64 = if negative || b[0] == b'+' {
-        1
+    if !fits_coefficient(w, negative) {
+        return Error(ParseOutOfRange)
+    }
+    let sign = negative && nonzero(w)
+    let out_scale: u32 = int.narrow(parsed_scale)
+    let text = if plain && sign == negative {
+        take input
     } else {
-        0
+        canonical(sign, w, out_scale)
     }
-    let mut started = false
-    while i < n && b[i] != b'e' && b[i] != b'E' {
-        if int.is_ascii_digit(b[i]) {
-            if started || b[i] != b'0' {
-                started = true
-                list.push(mut digits, b[i] - b'0')
-            }
-        }
-        i += 1
-    }
-    if list.len(digits) != 0 {
-        for _ in 0u64 .. zeros {
-            list.push(mut digits, 0)
-        }
-    }
-    finish_parse(negative, take digits, int.narrow(parsed_scale))
+    Ok(Decimal(negative: sign, hi: w.hi, lo: w.lo, scale: out_scale, text: take text))
 }
 
 fn magnitude(d: Decimal) -> Word128 {
