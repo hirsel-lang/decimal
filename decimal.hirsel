@@ -180,19 +180,35 @@ fn magnitude(d: Decimal) -> Word128 {
     Word128(hi: d.hi, lo: d.lo)
 }
 
+// A coefficient of one word: its digits are made at once, then copied around the point.
+fn canonical_word(negative: bool, n: u64, fraction: u64) -> String {
+    let mut digits: Inline[u8, 64] = [b'0'; 64]
+    let point = 64 - fraction
+    let start = order.min(int.radix_digits(n, 10, mut digits), point - 1)
+    let mut raw: Bytes = list.with_capacity(66 - start)
+    if negative {
+        list.push(mut raw, b'-')
+    }
+    let _ = bytebuf.append_inline(mut raw, digits, start, point)
+    if fraction != 0 {
+        list.push(mut raw, b'.')
+        let _ = bytebuf.append_inline(mut raw, digits, point, 64)
+    }
+    result.unwrap(string.from_utf8(take raw))
+}
+
 fn canonical(negative: bool, w: Word128, scale_digits: u32) -> String {
     let fraction: u64 = int.widen(scale_digits)
+    if w.hi == 0 {
+        return canonical_word(negative, w.lo, fraction)
+    }
     let mut out = string.with_capacity(41)
     if negative {
         string.push_char(mut out, '-')
     }
-    if w.hi == 0 {
-        string.push_radix(mut out, w.lo, 10, fraction + 1, '0')
-    } else {
-        let (upper, lower) = option.unwrap(int.div_wide(w.hi, w.lo, CHUNK))
-        string.push_radix(mut out, upper, 10, int.saturating_sub(fraction + 1, 19), '0')
-        string.push_radix(mut out, lower, 10, 19, '0')
-    }
+    let (upper, lower) = option.unwrap(int.div_wide(w.hi, w.lo, CHUNK))
+    string.push_radix(mut out, upper, 10, int.saturating_sub(fraction + 1, 19), '0')
+    string.push_radix(mut out, lower, 10, 19, '0')
     if fraction == 0 {
         return take out
     }
