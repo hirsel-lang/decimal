@@ -1,5 +1,5 @@
-fn dec(take text: String) -> decimal.Decimal {
-    result.unwrap(decimal.parse(take text))
+fn dec(text: String) -> decimal.Decimal {
+    result.unwrap(decimal.parse(text))
 }
 
 pub fn main() -> Result[(), Exit] {
@@ -15,11 +15,11 @@ pub fn main() -> Result[(), Exit] {
     if decimal.print(scaled) != "2" {
         return Error(Exit(status: 3))
     }
-    let codec: std.codec.Codec[decimal.Decimal] = std.codec.of()
+    let codec: std.codec.Codec[decimal.DecimalText] = std.codec.of()
     let mut encoded: Bytes = list.new()
-    result.unwrap(std.codec.encode(codec, mut encoded, dec("0.10")))
+    result.unwrap(std.codec.encode(codec, mut encoded, decimal.to_text(dec("0.10"))))
     let round = result.unwrap(std.codec.decode(codec, encoded))
-    if !decimal.same_representation(round, dec("0.10")) {
+    if !decimal.same_representation(decimal.from_text(round), dec("0.10")) {
         return Error(Exit(status: 4))
     }
     // Just above the binary64 midpoint, so std uses its core decimal fallback.

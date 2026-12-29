@@ -2,8 +2,8 @@
 // (maximum scale 38; `mul` uses the sum of the scales; out of range is typed) and the ring laws
 // that exact decimal arithmetic satisfies for every value it does not refuse.
 
-fn exact(take text: String) -> Result[decimal.Decimal, String] {
-    match decimal.parse(take text) {
+fn exact(text: String) -> Result[decimal.Decimal, String] {
+    match decimal.parse(text) {
         Ok(d) => Ok(d),
         Error(_) => Error("a boundary literal did not parse"),
     }
@@ -32,12 +32,11 @@ fn overflows(r: Result[decimal.Decimal, decimal.DecimalError], what: String) -> 
     }
 }
 
-fn out_of_range(take text: String) -> Result[(), String] {
-    let shown = string.from(text)
-    match decimal.parse(take text) {
+fn out_of_range(text: String) -> Result[(), String] {
+    match decimal.parse(text) {
         Error(ParseOutOfRange) => Ok(()),
         Ok(..) | Error(decimal.ParseEmpty | decimal.ParseInvalid(..) | decimal.ParseOutOfRange) => {
-            let mut e = string.from(shown)
+            let mut e = string.from(text)
             string.push(mut e, " was not ParseOutOfRange")
             Error(e)
         },
@@ -155,7 +154,7 @@ fn ok(
     what: String,
 ) -> Result[decimal.Decimal, String] {
     match r {
-        Ok(d) => Ok(clone(d)),
+        Ok(d) => Ok(d),
         Error(_) => {
             let mut e = string.from(what)
             string.push(mut e, " was refused inside the bounds")

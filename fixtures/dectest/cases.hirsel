@@ -1,8 +1,8 @@
 // IBM General Decimal Arithmetic testcases 2.62: the rows this package checks exactly.
 // Transcribed from /tmp/ref-dectest; see README.md. Do not edit by hand.
 
-fn dec(take text: String) -> decimal.Decimal {
-    result.unwrap(decimal.parse(take text))
+fn dec(text: String) -> decimal.Decimal {
+    result.unwrap(decimal.parse(text))
 }
 
 fn expect_result(
@@ -26,7 +26,7 @@ fn expect_compare(
     take y: String,
     expected: i64,
 ) -> Result[(), String] {
-    let got = decimal.compare(dec(take x), dec(take y))
+    let got = decimal.compare(dec(x), dec(y))
     let numeric: i64 = match got {
         Less => -1,
         Equal => 0,

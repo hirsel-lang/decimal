@@ -6,7 +6,8 @@ A `decimal.Decimal` is a signed integer coefficient and a scale: its value is
 `coefficient × 10^-scale`. The coefficient is the full signed 128-bit integer
 range, stored internally as two 64-bit limbs, and the maximum scale is 38. That
 covers SQL `DECIMAL(38)` precision. Arithmetic never passes through a binary
-floating-point value.
+floating-point value. A `Decimal` is copyable, and only `print` and the text type
+below allocate.
 
 ## Behavior
 
@@ -27,8 +28,10 @@ floating-point value.
 - `compare` and `numeric_eq` compare numerical value and ignore scale.
   `same_representation` is the separate strict comparison of sign, coefficient,
   and scale.
-- `decimal.Decimal` has a `std.codec` mapping carried as its canonical decimal text.
-  Consequently JSON-shaped encodings use a string, never a binary float.
+- `decimal.DecimalText` is the type for encoded fields. `std.codec` carries it as the
+  canonical decimal text, so JSON-shaped encodings use a string, never a binary float.
+  `to_text` makes one from a `Decimal` and `from_text` reads the `Decimal` back.
+  Decoding accepts what `parse` accepts.
 
 ## Example
 
@@ -45,6 +48,9 @@ let unit = result.unwrap(decimal.div(
     HalfEven,
 ))
 // decimal.print(unit) == "2.50"
+
+type Invoice: codec { total: decimal.DecimalText }
+let invoice = Invoice(total: decimal.to_text(total))
 ```
 
 ## Corpus and laws

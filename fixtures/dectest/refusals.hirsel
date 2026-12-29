@@ -2,7 +2,7 @@
 // spec reason in decimal.hirsel. Transcribed from /tmp/ref-dectest; see README.md.
 
 fn refuse_parse(id: String, text: String, out_of_range: bool) -> Result[(), String] {
-    match decimal.parse(string.from(text)) {
+    match decimal.parse(text) {
         Error(ParseOutOfRange) => if out_of_range {
             Ok(())
         } else {

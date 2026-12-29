@@ -1,5 +1,5 @@
-fn parsed(take text: String) -> decimal.Decimal {
-    result.unwrap(decimal.parse(take text))
+fn parsed(text: String) -> decimal.Decimal {
+    result.unwrap(decimal.parse(text))
 }
 
 fn expect_text(d: decimal.Decimal, expected: String) -> Result[(), String] {
@@ -65,8 +65,8 @@ pub fn comparison_ignores_scale_but_representation_does_not() -> Result[(), Stri
     Ok(())
 }
 
-fn rounded(take text: String, scale: u32, mode: decimal.Rounding) -> String {
-    decimal.print(result.unwrap(decimal.rescale(parsed(take text), scale, mode)))
+fn rounded(text: String, scale: u32, mode: decimal.Rounding) -> String {
+    decimal.print(result.unwrap(decimal.rescale(parsed(text), scale, mode)))
 }
 
 @test
@@ -173,19 +173,39 @@ pub fn division_uses_the_caller_scale_and_rounding_mode() -> Result[(), String] 
 
 @test
 pub fn codec_carries_decimal_as_canonical_text() -> Result[(), String] {
-    let c: std.codec.Codec[decimal.Decimal] = std.codec.of()
-    let d = parsed("0.10")
-    let mut out: Bytes = list.new()
-    result.unwrap(std.codec.encode(c, mut out, d))
-    let round = result.unwrap(std.codec.decode(c, out))
-    if !decimal.same_representation(d, round) {
-        return Error("codec round trip changed coefficient or scale")
+    let c: std.codec.Codec[decimal.DecimalText] = std.codec.of()
+    let string_codec: std.codec.Codec[String] = std.codec.of()
+    for (
+        input,
+        canonical,
+    ) in [
+        ("0.10", "0.10"),
+        ("+007.50", "7.50"),
+        ("-0.0", "0.0"),
+        (".5", "0.5"),
+        ("12e1", "120"),
+        ("-170141183460469231731.687303715884105728", "-170141183460469231731.687303715884105728"),
+    ] {
+        let mut wire: Bytes = list.new()
+        result.unwrap(std.codec.encode(string_codec, mut wire, input))
+        let read = result.unwrap(std.codec.decode(c, wire))
+        if !decimal.same_representation(decimal.from_text(read), parsed(canonical)) {
+            return Error("decoding \(input) changed coefficient or scale")
+        }
+        let mut expected: Bytes = list.new()
+        result.unwrap(std.codec.encode(string_codec, mut expected, canonical))
+        for carried in [take read, decimal.to_text(parsed(input))] {
+            let mut out: Bytes = list.new()
+            result.unwrap(std.codec.encode(c, mut out, carried))
+            if out != expected {
+                return Error("\(input) is not encoded as the string \(canonical)")
+            }
+        }
     }
-    let text: std.codec.Codec[String] = std.codec.of()
-    let mut text_bytes: Bytes = list.new()
-    result.unwrap(std.codec.encode(text, mut text_bytes, "0.10"))
-    if out != text_bytes {
-        return Error("decimal bytes are not exactly the canonical string bytes")
+    let mut refused: Bytes = list.new()
+    result.unwrap(std.codec.encode(string_codec, mut refused, "1,000"))
+    if result.is_ok(std.codec.decode(c, refused)) {
+        return Error("decoded text that parse refuses")
     }
     Ok(())
 }
