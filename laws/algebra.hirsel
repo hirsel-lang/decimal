@@ -173,7 +173,7 @@ fn law(cond: bool, what: String) -> Result[(), String] {
 
 fn holds[T](
     take g: std.prop.Gen[T],
-    take l: own fn(T) -> Result[(), String],
+    take l: own fn(T) -> Result[(), String] nowait,
 ) -> Result[(), String] {
     let mut cfg = std.prop.config()
     cfg.cases = 2000
