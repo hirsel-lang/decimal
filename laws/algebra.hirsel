@@ -100,11 +100,8 @@ pub fn scale_38_is_the_last_one_in_parse_mul_rescale_and_div() -> Result[(), Str
     Ok(())
 }
 
-// A value with up to 12 significant digits at scale 0 to 12. Aligning a sum to scale 12 gives at
-// most a 25-digit coefficient, and a product with one more value stays under 10^37 at scale 24,
-// inside both bounds, so every law below holds without a refusal.
-fn text_of(negative: bool, coefficient: u64, scale: u64) -> String {
-    let digits = "\(coefficient)"
+// Formats an arbitrary decimal digit string with optional sign and scale.
+fn text_of_digits(negative: bool, digits: String, scale: u64) -> String {
     let n = string.byte_len(digits)
     let mut s = string.new()
     if negative {
@@ -130,7 +127,27 @@ fn text_of(negative: bool, coefficient: u64, scale: u64) -> String {
     s
 }
 
-fn value() -> std.prop.Gen[decimal.Decimal] {
+// Formats a 128-bit magnitude `hi * 10^19 + lo` (with `lo < 10^19`) at `scale`.
+fn text_of_limbs(negative: bool, hi: u64, lo: u64, scale: u64) -> String {
+    if hi == 0 {
+        return text_of_digits(negative, "\(lo)", scale)
+    }
+    let mut digits = "\(hi)"
+    let low = "\(lo)"
+    let pad = 19 - string.byte_len(low)
+    let mut i: u64 = 0
+    while i < pad {
+        string.push(mut digits, "0")
+        i += 1
+    }
+    string.push(mut digits, low)
+    text_of_digits(negative, digits, scale)
+}
+
+// A value with up to 12 significant digits at scale 0 to 12. Aligning a sum to scale 12 gives at
+// most a 25-digit coefficient, and a product with one more value stays under 10^37 at scale 24,
+// inside both bounds, so every ring law below holds without a refusal.
+fn ring_value() -> std.prop.Gen[decimal.Decimal] {
     std.prop.make(
         fn(mut s: std.prop.Source) -> decimal.Decimal {
             let negative = std.prop.below(mut s, 2) == 1
@@ -141,7 +158,36 @@ fn value() -> std.prop.Gen[decimal.Decimal] {
                 _ => std.prop.below(mut s, 1000000000000),
             }
             let scale = std.prop.below(mut s, 13)
-            result.unwrap(decimal.parse(text_of(negative, coefficient, scale)))
+            result.unwrap(decimal.parse(text_of_digits(negative, "\(coefficient)", scale)))
+        },
+        fn(d: decimal.Decimal, mut out: String) {
+            string.push(mut out, decimal.print(d))
+        },
+    )
+}
+
+// Full-width values across both 64-bit limbs (up to 39 digits, near i128::MAX/MIN) and all
+// valid scales 0..38.
+fn value() -> std.prop.Gen[decimal.Decimal] {
+    std.prop.make(
+        fn(mut s: std.prop.Source) -> decimal.Decimal {
+            let negative = std.prop.below(mut s, 2) == 1
+            let scale = std.prop.below(mut s, 39)
+            let (hi, lo) = match std.prop.below(mut s, 6) {
+                0 => (0u64, std.prop.below(mut s, 10)),
+                1 => (0u64, std.prop.below(mut s, 1000000000000)),
+                2 => (0u64, std.prop.below(mut s, 10000000000000000000)),
+                3 => (
+                    std.prop.below(mut s, 1000000000),
+                    std.prop.below(mut s, 10000000000000000000),
+                ),
+                4 => (
+                    std.prop.below(mut s, 17014118346046923173),
+                    std.prop.below(mut s, 10000000000000000000),
+                ),
+                _ => (17014118346046923173u64, std.prop.below(mut s, 1687303715884105728)),
+            }
+            result.unwrap(decimal.parse(text_of_limbs(negative, hi, lo, scale)))
         },
         fn(d: decimal.Decimal, mut out: String) {
             string.push(mut out, decimal.print(d))
@@ -189,7 +235,7 @@ fn holds[T](
 @test
 pub fn exact_arithmetic_is_a_ring_ordered_by_compare() -> Result[(), String] {
     holds(
-        std.prop.triple(value(), value(), value()),
+        std.prop.triple(ring_value(), ring_value(), ring_value()),
         fn(x: (decimal.Decimal, decimal.Decimal, decimal.Decimal)) -> Result[(), String] {
             let (a, b, c) = x
             let ab = ok(decimal.add(a, b), "a + b")?
@@ -248,22 +294,121 @@ pub fn exact_arithmetic_is_a_ring_ordered_by_compare() -> Result[(), String] {
 @test
 pub fn rescale_up_then_down_is_the_identity() -> Result[(), String] {
     holds(
-        std.prop.pair(value(), std.prop.u64_in(0, 20)),
+        std.prop.pair(value(), std.prop.u64_in(0, 38)),
         fn(x: (decimal.Decimal, u64)) -> Result[(), String] {
             let (a, k) = x
             let s = decimal.scale(a)
-            let up_to: u32 = s + int.narrow(k)
+            let room: u32 = 38 - s
+            let delta: u32 = if k > int.widen(room) {
+                room
+            } else {
+                int.narrow(k)
+            }
+            let up_to: u32 = s + delta
             for mode in modes() {
-                let up = ok(decimal.rescale(a, up_to, mode), "rescale up")?
+                match decimal.rescale(a, up_to, mode) {
+                    Ok(up) => {
+                        law(
+                            decimal.numeric_eq(up, a) && decimal.scale(up) == up_to,
+                            "rescale up changed the value",
+                        )?
+                        let down = ok(decimal.rescale(up, s, mode), "rescale down")?
+                        law(
+                            decimal.same_representation(down, a),
+                            "rescale up then down is not the identity",
+                        )?
+                    },
+                    Error(Overflow) => {},
+                    Error(DivisionByZero) => return Error("rescale returned DivisionByZero"),
+                }
+            }
+            Ok(())
+        },
+    )
+}
+
+// Full-width 128-bit coefficients and scales 0..38 obey parse/print round-trip, order
+// antisymmetry, and limb-carrying arithmetic consistency whenever results fit.
+@test
+pub fn wide_values_obey_round_trip_order_and_limb_arithmetic() -> Result[(), String] {
+    holds(
+        std.prop.pair(value(), value()),
+        fn(x: (decimal.Decimal, decimal.Decimal)) -> Result[(), String] {
+            let (a, b) = x
+            let printed = decimal.print(a)
+            match decimal.parse(printed) {
+                Ok(
+                    parsed,
+                ) => law(
+                    decimal.same_representation(parsed, a),
+                    "parse(print(a)) did not preserve representation",
+                )?,
+                Error(_) => return Error("print(a) did not parse back"),
+            }
+            let cmp_ab = decimal.compare(a, b)
+            let cmp_ba = decimal.compare(b, a)
+            law(
+                cmp_ba
+                    == match cmp_ab {
+                        Less => Greater,
+                        Greater => Less,
+                        Equal => Equal,
+                    },
+                "wide compare is not antisymmetric",
+            )?
+            let one = result.unwrap(decimal.parse("1"))
+            law(
+                decimal.same_representation(ok(decimal.mul(a, one), "wide a × 1")?, a),
+                "1 is not the unit of mul on wide values",
+            )?
+            let zero = result.unwrap(decimal.parse("0"))
+            let aa = ok(decimal.sub(a, a), "wide a - a")?
+            law(decimal.compare(aa, zero) == Equal, "wide a - a is not 0")?
+            match decimal.add(a, b) {
+                Ok(ab) => match decimal.add(b, a) {
+                    Ok(ba) => {
+                        law(decimal.same_representation(ab, ba), "wide add is not commutative")?
+                        if let Ok(back) = decimal.sub(ab, b) {
+                            law(decimal.numeric_eq(back, a), "wide (a + b) - b is not a")?
+                        }
+                    },
+                    Error(Overflow) => return Error("wide add commutativity disagreed on Overflow"),
+                    Error(DivisionByZero) => return Error("wide add returned DivisionByZero"),
+                },
+                Error(Overflow) => match decimal.add(b, a) {
+                    Ok(_) => return Error("wide add commutativity disagreed on Overflow"),
+                    Error(Overflow) => {},
+                    Error(DivisionByZero) => return Error("wide add returned DivisionByZero"),
+                },
+                Error(DivisionByZero) => return Error("wide add returned DivisionByZero"),
+            }
+            if let Ok(diff) = decimal.sub(a, b) {
                 law(
-                    decimal.numeric_eq(up, a) && decimal.scale(up) == up_to,
-                    "rescale up changed the value",
+                    decimal.compare(diff, zero) == cmp_ab,
+                    "wide compare disagreed with sign of a - b",
                 )?
-                let down = ok(decimal.rescale(up, s, mode), "rescale down")?
-                law(
-                    decimal.same_representation(down, a),
-                    "rescale up then down is not the identity",
-                )?
+            }
+            match decimal.mul(a, b) {
+                Ok(ab) => match decimal.mul(b, a) {
+                    Ok(ba) => {
+                        law(decimal.same_representation(ab, ba), "wide mul is not commutative")?
+                        if decimal.compare(b, zero) != Equal {
+                            let q = ok(
+                                decimal.div(ab, b, decimal.scale(a), HalfEven),
+                                "wide a × b / b",
+                            )?
+                            law(decimal.same_representation(q, a), "wide a × b / b is not a")?
+                        }
+                    },
+                    Error(Overflow) => return Error("wide mul commutativity disagreed on Overflow"),
+                    Error(DivisionByZero) => return Error("wide mul returned DivisionByZero"),
+                },
+                Error(Overflow) => match decimal.mul(b, a) {
+                    Ok(_) => return Error("wide mul commutativity disagreed on Overflow"),
+                    Error(Overflow) => {},
+                    Error(DivisionByZero) => return Error("wide mul returned DivisionByZero"),
+                },
+                Error(DivisionByZero) => return Error("wide mul returned DivisionByZero"),
             }
             Ok(())
         },

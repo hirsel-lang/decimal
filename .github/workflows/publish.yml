@@ -20,7 +20,7 @@ jobs:
             echo "Publishing requires refs/heads/main." >&2
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: hirsel-lang/.github/.github/actions/setup-hirsel-direct@2539bbe784d09a2adb3938eebacefaf711d8a0f7
@@ -46,8 +46,12 @@ jobs:
           )
           HDATA
           printf 'XDG_CONFIG_HOME=%s\n' "$XDG_CONFIG_HOME" >> "$GITHUB_ENV"
-      - name: Run the package tests
-        run: hirsel test . --all --frozen --rerun --test-timeout 300 -j 2
+      - name: Verify the package
+        run: |
+          hirsel fmt --check .
+          hirsel check . --frozen
+          hirsel test . --all --frozen --rerun --test-timeout 300 -j 2
+          hirsel pack . --frozen -o "$RUNNER_TEMP/decimal.hirselpkg"
       - id: oidc
         uses: hirsel-lang/.github/.github/actions/oidc-token-command@2539bbe784d09a2adb3938eebacefaf711d8a0f7
         with:

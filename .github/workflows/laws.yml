@@ -18,7 +18,7 @@ jobs:
     with:
       seed: bootstrap-de549aea
       seed-sha256: f5fd260944fcc4983cb5f7dc2e37b1dd50940adbcf2d210cf785aa9cec512a1c
-      floors: '{".": 27}'
+      floors: '{".": 28}'
       required: |-
         hirsel.ai/decimal@2/dectest/dectest_add
         hirsel.ai/decimal@2/dectest/dectest_subtract
@@ -41,6 +41,7 @@ jobs:
         hirsel.ai/decimal@2/decimal_algebra/scale_38_is_the_last_one_in_parse_mul_rescale_and_div
         hirsel.ai/decimal@2/decimal_algebra/exact_arithmetic_is_a_ring_ordered_by_compare
         hirsel.ai/decimal@2/decimal_algebra/rescale_up_then_down_is_the_identity
+        hirsel.ai/decimal@2/decimal_algebra/wide_values_obey_round_trip_order_and_limb_arithmetic
         hirsel.ai/decimal@2/decimal_laws/parse_print_round_trip_keeps_scale
         hirsel.ai/decimal@2/decimal_laws/comparison_ignores_scale_but_representation_does_not
         hirsel.ai/decimal@2/decimal_laws/every_rounding_mode_decides_ties_and_near_ties
@@ -60,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: hirsel-lang/testing
-          ref: 62c00dbe27a582c359ef11d098a884f5578f2b8f
+          ref: 9481f279302936871906f5c95a048246252f159e
           path: ci-testing
           persist-credentials: false
       - uses: hirsel-lang/.github/.github/actions/setup-hirsel-direct@2539bbe784d09a2adb3938eebacefaf711d8a0f7
